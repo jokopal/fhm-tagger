@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'pu_summary.dart';
 import 'scoring.dart';
 
@@ -65,4 +67,24 @@ PlotScore scorePlot(Map<String, PuSummary> pus, {PlotBaseline? baseline}) {
   final totals = scores.values.map((s) => s.total).whereType<double>().toList();
   final plotTotal = totals.isEmpty ? null : totals.reduce((a, b) => a + b) / totals.length;
   return PlotScore(scores, plotTotal, plotTotal == null ? null : healthClass(plotTotal), tables);
+}
+
+Map<String, Object?>? _tableToMap(ClassTable? t) => t == null ? null : {'min': t.min, 'max': t.max, 'ascending': t.ascending};
+
+ClassTable? _tableFromMap(Object? m) {
+  if (m == null) return null;
+  final x = m as Map<String, dynamic>;
+  return ClassTable((x['min'] as num).toDouble(), (x['max'] as num).toDouble(), ascending: x['ascending'] as bool);
+}
+
+String baselineToJson(PlotBaseline b) => jsonEncode({
+      'dbh': _tableToMap(b.dbh),
+      'drc': _tableToMap(b.drc),
+      'ik': _tableToMap(b.ik),
+      'vcr': _tableToMap(b.vcr),
+    });
+
+PlotBaseline baselineFromJson(String s) {
+  final m = jsonDecode(s) as Map<String, dynamic>;
+  return PlotBaseline(dbh: _tableFromMap(m['dbh']), drc: _tableFromMap(m['drc']), ik: _tableFromMap(m['ik']), vcr: _tableFromMap(m['vcr']));
 }

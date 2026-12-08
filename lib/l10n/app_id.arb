@@ -1,0 +1,195 @@
+{
+  "@@locale": "id",
+  "appTitle": "FHM Tagger",
+  "observerName": "Nama pengamat",
+  "observerHint": "Dipakai untuk menandai siapa yang mengisi data",
+  "save": "Simpan",
+  "cancel": "Batal",
+  "add": "Tambah",
+  "projects": "Proyek",
+  "projectName": "Nama proyek",
+  "institution": "Instansi (opsional)",
+  "presetNickel": "Preset jenis reklamasi nikel",
+  "periods": "Periode",
+  "periodName": "Nama periode (mis. 2026-S2)",
+  "plots": "Plot",
+  "plotCode": "Kode plot",
+  "provisional": "SEMENTARA",
+  "finalLabel": "FINAL",
+  "settings": "Pengaturan metode",
+  "settingsLocked": "Terkunci karena proyek sudah berisi data pohon",
+  "maxStems": "Maks. batang per pohon",
+  "crownMethod": "Metode tajuk",
+  "crownLux": "Lux meter",
+  "crownDensio": "Densiometer",
+  "emptyList": "Belum ada data. Ketuk + untuk menambah.",
+  "noScore": "Belum ada skor",
+  "edit": "Ubah",
+  "puCode": "Kode PU",
+  "pu": "PU",
+  "trees": "pohon",
+  "finishPu": "Tandai selesai",
+  "finished": "Selesai",
+  "gpsUnavailable": "GPS tidak tersedia — PU tersimpan tanpa koordinat",
+  "gpsRetake": "Ambil ulang GPS",
+  "accuracy": "akurasi",
+  "slopeDeg": "Lereng (°)",
+  "weatherAsk": "Kondisi cuaca sekarang?",
+  "weather": "Cuaca",
+  "tagNo": "Nomor tag",
+  "tag": "Tag",
+  "complete": "Lengkap",
+  "incomplete": "Belum lengkap",
+  "computeScore": "Hitung skor",
+  "relative": "Relatif",
+  "absolute": "Absolut",
+  "noBaseline": "Belum ada baseline (periode pertama belum final)",
+  "plotScore": "Skor plot",
+  "healthClass": "Kelas",
+  "weakest": "Terlemah",
+  "productivity": "Produktivitas",
+  "damage": "Kerusakan",
+  "crown": "Tajuk",
+  "clsSangatRendah": "Sangat rendah",
+  "clsRendah": "Rendah",
+  "clsSedang": "Sedang",
+  "clsTinggi": "Tinggi",
+  "clsSangatTinggi": "Sangat tinggi",
+  "treeTitle": "Pohon tag {tag}",
+  "@treeTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "secIdentity": "1. Identitas",
+  "secSize": "2. Ukuran",
+  "secDamage": "3. Kerusakan",
+  "secCrown": "4. Tajuk",
+  "species": "Jenis",
+  "speciesOther": "Lainnya",
+  "speciesOtherName": "Nama jenis lain",
+  "distanceM": "Jarak dari pusat PU (m)",
+  "azimuthDeg": "Azimut (°)",
+  "statusAlive": "Hidup",
+  "statusDead": "Mati",
+  "statusMissing": "Hilang",
+  "deathCause": "Penyebab kematian",
+  "note": "Catatan",
+  "modeDiameter": "Diameter (cm)",
+  "modeCircumference": "Keliling (cm)",
+  "addStem": "Tambah batang",
+  "stem": "Batang {n}",
+  "@stem": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "heightTotal": "Tinggi total (m)",
+  "crownBase": "TBBC (m)",
+  "calcHeight": "Hitung tinggi total",
+  "calcCrownBase": "Hitung TBBC",
+  "measurePointInfo": "DBH = diameter setinggi dada (1,3 m) untuk pohon ≥ 1,3 m. DRC = diameter pangkal batang untuk pohon < 1,3 m. Keduanya dihitung terpisah.",
+  "missingFields": "Belum diisi: {fields}",
+  "@missingFields": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "fHeight": "Tinggi total",
+  "fCrownBase": "TBBC",
+  "fStems": "Diameter/keliling",
+  "fDieback": "Dieback",
+  "fRadii": "Jari-jari tajuk",
+  "fLux": "Lux",
+  "fDensio": "Densiometer",
+  "fDeathCause": "Penyebab kematian",
+  "clinoTitle": "Hitung tinggi (klinometer)",
+  "slopeDist": "Jarak miring (m)",
+  "horizDist": "Jarak datar D (m)",
+  "angleTop": "Sudut puncak θa",
+  "angleBottom": "Sudut pangkal θb",
+  "depression": "Pangkal di bawah mata (depresi)",
+  "usePhone": "Pakai sensor HP",
+  "use": "Pakai",
+  "clinoAim": "Bidik lalu kunci",
+  "lockTop": "Kunci puncak",
+  "lockBottom": "Kunci pangkal",
+  "cameraUnavailable": "Kamera tidak tersedia — bidik lewat tepi HP",
+  "noDamage": "Tanpa kerusakan (00/0)",
+  "addDamage": "Tambah titik kerusakan",
+  "top3Reminder": "Catat 3 titik paling parah",
+  "location": "Lokasi",
+  "damageType": "Tipe kerusakan",
+  "severity": "Keparahan (%)",
+  "threshold": "ambang {v}%",
+  "@threshold": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "bCircumference": "% dari keliling batang",
+  "bRoots": "% dari akar/tunggak",
+  "bCrown": "% dari tajuk",
+  "bBranches": "% dari cabang",
+  "bFoliage": "% dari keseluruhan daun",
+  "bFree": "bebas — jelaskan di catatan",
+  "wBelowThreshold": "Di bawah ambang — IK titik 0",
+  "wOddPair": "Kombinasi lokasi–tipe tidak lazim, periksa lagi",
+  "wNoteRequired": "Kode 31 wajib catatan",
+  "wPhotoNeeded": "Dekat ambang / ragu — ambil foto",
+  "wLuxGap": "Jeda bacaan lux luar & bawah terlalu lama",
+  "wNote999": "Kode 999 wajib catatan",
+  "errorPrefix": "Kesalahan: {msg}",
+  "@errorPrefix": {
+    "placeholders": {
+      "msg": {
+        "type": "String"
+      }
+    }
+  },
+  "ikPoint": "IK titik {v}",
+  "@ikPoint": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "ikTree": "IK pohon {v}",
+  "@ikTree": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "photo": "Foto",
+  "doubtful": "Ragu",
+  "delete": "Hapus",
+  "luxOutside": "Lux luar tajuk",
+  "luxUnder": "Lux bawah tajuk",
+  "readSensor": "Baca sensor HP",
+  "sensorUnavailable": "Sensor cahaya HP tidak tersedia",
+  "densioSpots": "Titik terang densiometer",
+  "densioGrid25": "Kisi 25 kotak",
+  "dieback": "Dieback (%)",
+  "radiusN": "Jari-jari U (m)",
+  "radiusE": "Jari-jari T (m)",
+  "radiusS": "Jari-jari S (m)",
+  "radiusW": "Jari-jari B (m)",
+  "lcr": "Nisbah tajuk hidup",
+  "transparency": "Transparansi",
+  "density": "Kerapatan",
+  "crownDiameter": "Diameter tajuk",
+  "crownClasses": "Kelas tajuk",
+  "deleteTree": "Hapus pohon",
+  "deleteTreeConfirm": "Hapus pohon ini beserta batang dan titik kerusakannya?"
+}
