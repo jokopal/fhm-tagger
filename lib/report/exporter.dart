@@ -35,8 +35,11 @@ Future<String> exportFile(Repo repo, String periodId, ExportKind kind, String di
   late final String name;
   late final List<int> bytes;
   if (kind == ExportKind.fhmt) {
-    name = 'FHM_${safeName(project.name)}_$stamp.fhmt';
-    bytes = await exportPackage(db, project.id);
+    // Paket dialirkan langsung ke berkas (foto bisa banyak).
+    Directory(dir).createSync(recursive: true);
+    final path = '$dir/FHM_${safeName(project.name)}_$stamp.fhmt';
+    await exportPackageToFile(db, project.id, path);
+    return path;
   } else {
     final d = await buildReport(repo, periodId);
     switch (kind) {

@@ -35,14 +35,12 @@ class CachedTile extends ImageProvider<CachedTile> {
     Uint8List? bytes;
     try {
       final f = File('${await dir()}/$rel');
-      if (f.existsSync()) {
-        bytes = await f.readAsBytes();
-      } else {
+      bytes = await readCachedTile(f);
+      if (bytes == null) {
         final r = await http.get(Uri.parse(url), headers: {'User-Agent': tileUserAgent}).timeout(const Duration(seconds: 10));
-        if (r.statusCode == 200) {
+        if (r.statusCode == 200 && r.bodyBytes.isNotEmpty) {
           bytes = r.bodyBytes;
-          await f.parent.create(recursive: true);
-          await f.writeAsBytes(bytes);
+          await saveTile(f, bytes);
         }
       }
     } catch (_) {
@@ -55,6 +53,25 @@ class CachedTile extends ImageProvider<CachedTile> {
   bool operator ==(Object other) => other is CachedTile && other.url == url;
   @override
   int get hashCode => url.hashCode;
+}
+
+/// Ubin tersimpan, atau null bila belum ada / rusak (0 byte, mis. penyimpanan terputus; berkas dibuang).
+Future<Uint8List?> readCachedTile(File f) async {
+  if (!f.existsSync()) return null;
+  final b = await f.readAsBytes();
+  if (b.isEmpty) {
+    await f.delete();
+    return null;
+  }
+  return b;
+}
+
+/// Tulis ke `.tmp` lalu rename: ubin tidak pernah setengah jadi.
+Future<void> saveTile(File f, List<int> bytes) async {
+  await f.parent.create(recursive: true);
+  final t = File('${f.path}.tmp');
+  await t.writeAsBytes(bytes, flush: true);
+  await t.rename(f.path);
 }
 
 Uint8List? _blank;

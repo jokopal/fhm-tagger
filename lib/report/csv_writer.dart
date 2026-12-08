@@ -7,6 +7,8 @@ String _field(Object? v) {
     bool b => b ? 'ya' : 'tidak',
     double x when x.isFinite && x == x.roundToDouble() => x.toStringAsFixed(0),
     double x when !x.isFinite => '',
+    // Teks yang diawali = + - @ dianggap rumus oleh Excel/LibreOffice: diberi awalan ' (CSV injection).
+    String t when t.isNotEmpty && '=+-@\t\r'.contains(t[0]) => "'$t",
     _ => v.toString(),
   };
   return (s.contains(',') || s.contains('"') || s.contains('\n') || s.contains('\r')) ? '"${s.replaceAll('"', '""')}"' : s;

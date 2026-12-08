@@ -2,15 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/damage.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../report/metadata.dart' show methodAttribution;
 import 'tree/identity_section.dart' show deathCauseCodes, deathCauseName;
 import 'widgets/damage_type_picker.dart' show basisLabel, locationName;
 import 'widgets/fields.dart' show fmtNum;
-
-/// Atribusi metode (PRD §12).
-const methodAttribution =
-    'Metode: Forest Health Monitoring — EMAP, USDA Forest Service & US EPA (1994); FHM Indonesia, ITTO PD 16/95 Rev.2 (F), '
-    'SEAMEO BIOTROP (2001); versi praktikum Sekolah Vokasi UGM; diadaptasi untuk tegakan muda lahan reklamasi oleh Grace '
-    '(D4 Pengelolaan Hutan, SV UGM).';
 
 /// Rumus PRD §6 (teks panduan berbahasa Indonesia, seperti laporan).
 const _formulas = [

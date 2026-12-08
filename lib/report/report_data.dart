@@ -43,11 +43,13 @@ class PuRow {
   final PuSummary summary;
   final PuScore rel;
   final PuScore? abs;
-  const PuRow(this.plot, this.pu, this.observer, this.lat, this.lon, this.accuracyM, this.slopeDeg, this.summary, this.rel, this.abs);
-  int get nTotal => summary.nTotal;
-  int get nDead => summary.nDead;
-  double get mortalityPct => summary.mortalityPct;
-  Map<String, int> get deathCauses => summary.deathCauses;
+
+  /// Mortalitas dari SEMUA pohon tercatat (termasuk yang belum lengkap), sama dengan Tren (PRD §6.5).
+  final int nTotal, nDead;
+  final Map<String, int> deathCauses;
+  const PuRow(this.plot, this.pu, this.observer, this.lat, this.lon, this.accuracyM, this.slopeDeg, this.summary, this.rel, this.abs,
+      {required this.nTotal, required this.nDead, required this.deathCauses});
+  double get mortalityPct => nTotal == 0 ? 0 : nDead / nTotal * 100;
 }
 
 class TrendRow {
@@ -55,7 +57,10 @@ class TrendRow {
   final String? pu;
   final String period;
   final double? relTotal, absTotal, mortalityPct;
-  const TrendRow(this.plot, this.pu, this.period, this.relTotal, this.absTotal, this.mortalityPct);
+
+  /// FINAL / SEMENTARA plot pada periode itu.
+  final bool isFinal;
+  const TrendRow(this.plot, this.pu, this.period, this.relTotal, this.absTotal, this.mortalityPct, {this.isFinal = false});
 }
 
 class PlotReport {
@@ -105,8 +110,14 @@ Future<ReportData> buildReport(Repo repo, String periodId) async {
     final pus = await (db.select(db.pus)..where((p) => p.plotId.equals(plot.id))..orderBy([(p) => OrderingTerm.asc(p.code)])).get();
     for (final pu in pus) {
       final evals = await repo.evaluatePu(pu.id);
+      final dead = evals.where((e) => e.$1.status != 'alive').toList();
+      final causes = <String, int>{};
+      for (final (m, _) in dead) {
+        if (m.deathCause != null) causes[m.deathCause!] = (causes[m.deathCause!] ?? 0) + 1;
+      }
       puRows.add(PuRow(plot.code, pu.code, pu.observer, pu.lat, pu.lon, pu.accuracyM, pu.slopeDeg,
-          summarizePu(evals.map((e) => e.$2.result).whereType<TreeResult>().toList()), rel.pus[pu.code]!, abs?.pus[pu.code]));
+          summarizePu(evals.map((e) => e.$2.result).whereType<TreeResult>().toList()), rel.pus[pu.code]!, abs?.pus[pu.code],
+          nTotal: evals.length, nDead: dead.length, deathCauses: causes));
       for (final (m, e) in evals) {
         final pts = await (db.select(db.damagePoints)..where((d) => d.measurementId.equals(m.id))..orderBy([(d) => OrderingTerm.asc(d.idx)])).get();
         final types = await repo.damageTypesOf(project.id);
@@ -149,6 +160,7 @@ Future<ReportData> buildReport(Repo repo, String periodId) async {
       final rel = await repo.scorePlotOf(plot.id);
       final abs = await repo.hasBaseline(plot.id) ? await repo.scorePlotOf(plot.id, absolute: true) : null;
       final pus = await (db.select(db.pus)..where((p) => p.plotId.equals(plot.id))..orderBy([(p) => OrderingTerm.asc(p.code)])).get();
+      final fin = await repo.isPlotFinal(plot.id);
       var dead = 0, total = 0;
       final puTrend = <TrendRow>[];
       for (final pu in pus) {
@@ -157,12 +169,13 @@ Future<ReportData> buildReport(Repo repo, String periodId) async {
         dead += nDead;
         total += ms.length;
         puTrend.add(TrendRow(code, pu.code, pe.name, rel.pus[pu.code]?.total, abs?.pus[pu.code]?.total,
-            ms.isEmpty ? null : nDead / ms.length * 100));
+            ms.isEmpty ? null : nDead / ms.length * 100, isFinal: fin));
       }
-      trend.add(TrendRow(code, null, pe.name, rel.plotTotal, abs?.plotTotal, total == 0 ? null : dead / total * 100));
+      trend.add(TrendRow(code, null, pe.name, rel.plotTotal, abs?.plotTotal, total == 0 ? null : dead / total * 100, isFinal: fin));
       trend.addAll(puTrend);
     }
   }
 
-  return ReportData(Metadata(settings, repo.now(), repo.observer()), project.name, period.name, plotReports, trees, puRows, trend);
+  final types = await (db.select(db.damageTypes)..where((t) => t.projectId.equals(project.id))..orderBy([(t) => OrderingTerm.asc(t.code)])).get();
+  return ReportData(Metadata(settings, repo.now(), repo.observer(), types), project.name, period.name, plotReports, trees, puRows, trend);
 }

@@ -1,3 +1,4 @@
+import '../data/db.dart';
 import '../data/settings.dart';
 import '../version.dart';
 
@@ -12,17 +13,25 @@ const methodRules = [
   'Pohon mati/hilang tidak ikut rata-rata; dihitung dalam mortalitas.',
 ];
 
-const attribution =
-    'Metode FHM: ITTO/SEAMEO-BIOTROP (2001) PD 16/95 Rev.2 (F); panduan lapangan FHM (Grace). Aplikasi: FHM Tagger.';
+/// Atribusi metode (PRD §12), dipakai di laporan dan halaman Panduan.
+const methodAttribution =
+    'Metode: Forest Health Monitoring — EMAP, USDA Forest Service & US EPA (1994); FHM Indonesia, ITTO PD 16/95 Rev.2 (F), '
+    'SEAMEO BIOTROP (2001); versi praktikum Sekolah Vokasi UGM; diadaptasi untuk tegakan muda lahan reklamasi oleh Grace '
+    '(D4 Pengelolaan Hutan, SV UGM).';
+
+String _num(double v) => (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString()).replaceAll('.', ',');
 
 class Metadata {
   final String appVersion = kAppVersion;
   final ProjectSettings settings;
   final List<String> rules = methodRules;
-  final String attributionText = attribution;
+  final String attributionText = methodAttribution;
   final DateTime generatedAt;
   final String observer;
-  Metadata(this.settings, this.generatedAt, this.observer);
+
+  /// Tipe kerusakan proyek (bawaan + tambahan), karena bobot & ambangnya menentukan IK.
+  final List<DamageTypeRow> damageTypes;
+  Metadata(this.settings, this.generatedAt, this.observer, [this.damageTypes = const []]);
 
   /// Pasangan kunci–nilai untuk tabel metadata.
   List<(String, String)> get entries => [
@@ -34,6 +43,10 @@ class Metadata {
         ('Batas jeda lux (detik)', '${settings.luxGapSec}'),
         ('Pengingat cuaca (menit)', '${settings.weatherRemindMin}'),
         for (final (i, r) in rules.indexed) ('Aturan ${i + 1}', r),
+        for (final t in damageTypes)
+          ('Tipe kerusakan ${t.code}',
+              '${t.name} · ambang ${t.threshold == null ? '–' : '≥ ${_num(t.threshold!)}'} · basis ${t.basis} · bobot ${_num(t.weight)}'
+                  '${t.requiresNote ? ' · keterangan wajib' : ''} · ${t.active ? 'aktif' : 'nonaktif'}'),
         ('Atribusi', attributionText),
       ];
 }
