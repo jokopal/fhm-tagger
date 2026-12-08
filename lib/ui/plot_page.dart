@@ -5,6 +5,7 @@ import '../core/plot_scoring.dart';
 import '../core/scoring.dart';
 import '../data/db.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'map_page.dart';
 import 'pu_page.dart';
 import 'widgets/fields.dart';
 import 'widgets/name_dialog.dart';
@@ -49,6 +50,11 @@ class PlotPage extends StatelessWidget {
         final plot = snap.data;
         return Scaffold(
           appBar: AppBar(title: Text('${l.plots} ${plot?.code ?? ''}'), actions: [
+            IconButton(
+              tooltip: l.map,
+              icon: const Icon(Icons.map_outlined),
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MapPage(plotId: plotId))),
+            ),
             TextButton.icon(
               icon: const Icon(Icons.calculate_outlined),
               label: Text(l.computeScore),

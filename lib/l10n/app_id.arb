@@ -227,5 +227,7 @@
   "keepIncoming": "Pakai versi paket",
   "keepLocal": "Pertahankan versi HP ini",
   "notPackage": "Berkas bukan paket FHM Tagger",
-  "preparing": "Menyiapkan berkas…"
+  "preparing": "Menyiapkan berkas…",
+  "map": "Peta",
+  "noGpsPu": "Belum ada PU dengan koordinat GPS di plot ini."
 }

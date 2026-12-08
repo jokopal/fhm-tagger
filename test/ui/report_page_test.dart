@@ -4,7 +4,6 @@ import 'package:fhm_tagger/data/repo.dart';
 import 'package:fhm_tagger/package/fhmt.dart';
 import 'package:fhm_tagger/ui/report_page.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
 

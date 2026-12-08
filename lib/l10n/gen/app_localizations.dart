@@ -1043,6 +1043,18 @@ abstract class L {
   /// In id, this message translates to:
   /// **'Menyiapkan berkas…'**
   String get preparing;
+
+  /// No description provided for @map.
+  ///
+  /// In id, this message translates to:
+  /// **'Peta'**
+  String get map;
+
+  /// No description provided for @noGpsPu.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada PU dengan koordinat GPS di plot ini.'**
+  String get noGpsPu;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

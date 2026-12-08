@@ -507,4 +507,10 @@ class LId extends L {
 
   @override
   String get preparing => 'Menyiapkan berkas…';
+
+  @override
+  String get map => 'Peta';
+
+  @override
+  String get noGpsPu => 'Belum ada PU dengan koordinat GPS di plot ini.';
 }
