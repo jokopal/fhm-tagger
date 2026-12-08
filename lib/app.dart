@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data/db.dart';
 import 'data/repo.dart';
 import 'io/app_io.dart';
+import 'ui/theme.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'sensors/gps.dart';
 import 'ui/home_page.dart';
@@ -60,7 +61,7 @@ class _FhmAppState extends State<FhmApp> {
         io: widget.io ?? AppIo.platform(),
         child: MaterialApp(
           onGenerateTitle: (c) => L.of(c).appTitle,
-          theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2E5E2A))),
+          theme: fhmTheme(),
           locale: const Locale('id'),
           supportedLocales: L.supportedLocales,
           localizationsDelegates: const [L.delegate, ...GlobalMaterialLocalizations.delegates],

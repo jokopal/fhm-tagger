@@ -1,1 +1,1 @@
-const kAppVersion = '1.0.0';
+const kAppVersion = '1.0.1';
