@@ -96,7 +96,20 @@ class TreeFormPage extends StatelessWidget {
 }
 
 /// Data sudah tersimpan otomatis; buka pohon tag berikutnya di PU yang sama (PRD §7).
+/// Mencegah ketukan ganda membuat dua pohon sekaligus.
+bool _savingNext = false;
+
 Future<void> _saveNext(BuildContext c, String puId) async {
+  if (_savingNext) return;
+  _savingNext = true;
+  try {
+    await _doSaveNext(c, puId);
+  } finally {
+    _savingNext = false;
+  }
+}
+
+Future<void> _doSaveNext(BuildContext c, String puId) async {
   final s = AppScope.of(c);
   if (!await PuPage.ensureWeather(c, puId) || !c.mounted) return;
   try {

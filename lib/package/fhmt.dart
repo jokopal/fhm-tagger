@@ -78,10 +78,12 @@ Future<List<int>> exportPackage(AppDb db, String projectId) async {
 
 Map<String, dynamic> _photoIn(Map<String, dynamic> j, Archive zip, String photoDir) {
   final p = j['photoPath'] as String?;
-  if (p == null || !p.startsWith('photos/')) return j;
+  if (p == null || !p.startsWith('photos/')) return {...j, 'photoPath': null};
   final f = zip.findFile(p);
-  if (f == null) return {...j, 'photoPath': null};
-  final out = File('$photoDir/${p.substring(7)}');
+  // Hanya nama berkas yang dipakai: entri "photos/../x" tidak bisa keluar dari photoDir.
+  final name = p.split(RegExp(r'[\\/]')).last;
+  if (f == null || name.isEmpty || name == '.' || name == '..') return {...j, 'photoPath': null};
+  final out = File('$photoDir/$name');
   if (!out.existsSync()) {
     out.parent.createSync(recursive: true);
     out.writeAsBytesSync(f.content as List<int>);
@@ -89,7 +91,15 @@ Map<String, dynamic> _photoIn(Map<String, dynamic> j, Archive zip, String photoD
   return {...j, 'photoPath': out.path};
 }
 
-/// Impor & gabung: UUID baru ditambah; pengukuran yang lebih baru menang; tag ganda = bentrok.
+String _str(Map<String, dynamic> j, String k) => j[k] as String;
+
+/// Impor & gabung (PRD §8):
+/// - proyek, jenis, tipe kerusakan, cuaca, riwayat: dicocokkan per UUID;
+/// - periode per nama, plot per kode, PU per kode (di induk yang sama), sehingga struktur
+///   yang dibuat terpisah di dua HP menyatu; PU lokal mengambil GPS/status selesai dari paket bila belum ada;
+/// - pengukuran: UUID sama → yang lebih baru menang (versi lama + batang + titik ke riwayat);
+///   tag sama dengan UUID beda → bentrok untuk dipilih pengguna;
+/// - baseline: satu per (proyek, kode plot); yang sudah ada di HP ini dipertahankan.
 Future<ImportResult> importPackage(AppDb db, List<int> bytes, {required String photoDir}) async {
   final Archive zip;
   final Map<String, dynamic> data;
@@ -104,19 +114,35 @@ Future<ImportResult> importPackage(AppDb db, List<int> bytes, {required String p
     throw FormatException('Bukan paket FHM Tagger: $e');
   }
   if (data['format'] != fhmtFormat) throw const FormatException('Bukan paket FHM Tagger');
-  if ((data['version'] as int) > fhmtVersion) throw const FormatException('Versi paket lebih baru dari aplikasi ini');
+  final version = data['version'];
+  if (version is! int) throw const FormatException('Paket rusak: versi tidak ada');
+  if (version > fhmtVersion) throw const FormatException('Versi paket lebih baru dari aplikasi ini; perbarui FHM Tagger');
+  try {
+    return await _merge(db, data, zip, photoDir);
+  } on FormatException {
+    rethrow;
+  } on TypeError catch (e) {
+    throw FormatException('Paket rusak: $e');
+  }
+}
 
+Future<ImportResult> _merge(AppDb db, Map<String, dynamic> data, Archive zip, String photoDir) async {
   final r = ImportResult();
-  List<Map<String, dynamic>> rows(String k) => (data[k] as List? ?? const []).cast<Map<String, dynamic>>();
+  List<Map<String, dynamic>> rows(String k) => [for (final e in (data[k] as List? ?? const [])) Map<String, dynamic>.from(e as Map)];
+  final ids = <String, String>{}; // id paket → id lokal
+  String m(String id) => ids[id] ?? id;
 
-  Future<void> insertIfAbsent<T extends Table, D>(TableInfo<T, D> t, String key, D Function(Map<String, dynamic>) from) async {
-    for (final j in rows(key)) {
-      final row = from(j);
-      final exists = await db.customSelect('SELECT 1 FROM "${t.actualTableName}" WHERE id = ?', variables: [Variable<String>(j['id'] as String)]).getSingleOrNull();
-      if (exists != null) {
+  Future<bool> exists(String table, String id) async =>
+      await db.customSelect('SELECT 1 FROM "$table" WHERE id = ?', variables: [Variable<String>(id)]).getSingleOrNull() != null;
+
+  Future<void> byId<T extends Table, D>(TableInfo<T, D> t, String key, D Function(Map<String, dynamic>) from,
+      {String? fk}) async {
+    for (var j in rows(key)) {
+      if (fk != null) j = {...j, fk: m(_str(j, fk))};
+      if (await exists(t.actualTableName, _str(j, 'id'))) {
         r.skipped++;
       } else {
-        await db.into(t).insert(row as Insertable<D>);
+        await db.into(t).insert(from(j) as Insertable<D>);
         r.added++;
       }
     }
@@ -124,11 +150,11 @@ Future<ImportResult> importPackage(AppDb db, List<int> bytes, {required String p
 
   final stemsBy = <String, List<Map<String, dynamic>>>{};
   for (final s in rows('stems')) {
-    stemsBy.putIfAbsent(s['measurementId'] as String, () => []).add(s);
+    stemsBy.putIfAbsent(_str(s, 'measurementId'), () => []).add(s);
   }
   final ptsBy = <String, List<Map<String, dynamic>>>{};
   for (final p in rows('damage_points')) {
-    ptsBy.putIfAbsent(p['measurementId'] as String, () => []).add(_photoIn(p, zip, photoDir));
+    ptsBy.putIfAbsent(_str(p, 'measurementId'), () => []).add(_photoIn(p, zip, photoDir));
   }
 
   Future<void> putChildren(String mid) async {
@@ -141,64 +167,155 @@ Future<ImportResult> importPackage(AppDb db, List<int> bytes, {required String p
   }
 
   await db.transaction(() async {
-    r.projectIds.addAll(rows('projects').map((p) => p['id'] as String));
-    await insertIfAbsent(db.projects, 'projects', Project.fromJson);
-    await insertIfAbsent(db.species, 'species', SpeciesRow.fromJson);
-    await insertIfAbsent(db.damageTypes, 'damage_types', DamageTypeRow.fromJson);
-    await insertIfAbsent(db.periods, 'periods', Period.fromJson);
-    await insertIfAbsent(db.plots, 'plots', Plot.fromJson);
-    await insertIfAbsent(db.pus, 'pus', Pu.fromJson);
-    await insertIfAbsent(db.weatherLogs, 'weather_logs', WeatherLog.fromJson);
+    r.projectIds.addAll(rows('projects').map((p) => _str(p, 'id')));
+    await byId(db.projects, 'projects', Project.fromJson);
+    await byId(db.species, 'species', SpeciesRow.fromJson);
+    await byId(db.damageTypes, 'damage_types', DamageTypeRow.fromJson);
 
+    for (final j in rows('periods')) {
+      final inc = Period.fromJson(j);
+      final local = await (db.select(db.periods)..where((p) => p.id.equals(inc.id) | (p.projectId.equals(inc.projectId) & p.name.equals(inc.name))))
+          .get();
+      if (local.isEmpty) {
+        await db.into(db.periods).insert(inc);
+        r.added++;
+      } else {
+        ids[inc.id] = local.firstWhere((p) => p.id == inc.id, orElse: () => local.first).id;
+        r.skipped++;
+      }
+    }
+    for (var j in rows('plots')) {
+      j = {...j, 'periodId': m(_str(j, 'periodId'))};
+      final inc = Plot.fromJson(j);
+      final local = await (db.select(db.plots)..where((p) => p.id.equals(inc.id) | (p.periodId.equals(inc.periodId) & p.code.equals(inc.code)))).get();
+      if (local.isEmpty) {
+        await db.into(db.plots).insert(inc);
+        r.added++;
+      } else {
+        ids[inc.id] = local.firstWhere((p) => p.id == inc.id, orElse: () => local.first).id;
+        r.skipped++;
+      }
+    }
+    final finishedInPackage = <String>{}; // id PU lokal yang di paket berstatus selesai
+    for (var j in rows('pus')) {
+      j = {...j, 'plotId': m(_str(j, 'plotId'))};
+      final inc = Pu.fromJson(j);
+      if (inc.finished) finishedInPackage.add(ids[inc.id] ?? inc.id);
+      final local = await (db.select(db.pus)..where((p) => p.id.equals(inc.id) | (p.plotId.equals(inc.plotId) & p.code.equals(inc.code)))).get();
+      if (local.isEmpty) {
+        await db.into(db.pus).insert(inc);
+        r.added++;
+        continue;
+      }
+      final l = local.firstWhere((p) => p.id == inc.id, orElse: () => local.first);
+      ids[inc.id] = l.id;
+      if (inc.finished) finishedInPackage.add(l.id);
+      final gps = l.lat == null && inc.lat != null;
+      final fin = !l.finished && inc.finished;
+      if (gps || fin) {
+        await (db.update(db.pus)..where((p) => p.id.equals(l.id))).write(PusCompanion(
+          lat: gps ? Value(inc.lat) : const Value.absent(),
+          lon: gps ? Value(inc.lon) : const Value.absent(),
+          accuracyM: gps ? Value(inc.accuracyM) : const Value.absent(),
+          finished: fin ? const Value(true) : const Value.absent(),
+        ));
+        r.updated++;
+      } else {
+        r.skipped++;
+      }
+    }
+    await byId(db.weatherLogs, 'weather_logs', WeatherLog.fromJson, fk: 'puId');
+
+    final touchedPus = <String>{};
     for (final raw in rows('measurements')) {
-      final j = _photoIn(raw, zip, photoDir);
+      final j = {..._photoIn(raw, zip, photoDir), 'puId': m(_str(raw, 'puId'))};
       final inc = Measurement.fromJson(j);
-      final local = await (db.select(db.measurements)..where((m) => m.id.equals(inc.id))).getSingleOrNull();
+      final local = await (db.select(db.measurements)..where((x) => x.id.equals(inc.id))).getSingleOrNull();
       if (local == null) {
-        final same = await (db.select(db.measurements)..where((m) => m.puId.equals(inc.puId) & m.tagNo.equals(inc.tagNo))).getSingleOrNull();
-        if (same != null) {
-          r.conflicts.add(TagConflict(inc.puId, inc.tagNo, same.id, j, stemsBy[inc.id] ?? const [], ptsBy[inc.id] ?? const []));
+        final same = await (db.select(db.measurements)..where((x) => x.puId.equals(inc.puId) & x.tagNo.equals(inc.tagNo))).get();
+        if (same.isNotEmpty) {
+          r.conflicts.add(TagConflict(inc.puId, inc.tagNo, same.first.id, j, stemsBy[inc.id] ?? const [], ptsBy[inc.id] ?? const []));
           continue;
         }
         await db.into(db.measurements).insert(inc);
         await putChildren(inc.id);
+        touchedPus.add(inc.puId);
         r.added++;
       } else if (inc.updatedAt.isAfter(local.updatedAt)) {
         await _replaceMeasurement(db, local, inc, () => putChildren(inc.id));
+        touchedPus.add(inc.puId);
         r.updated++;
       } else {
         r.skipped++;
       }
     }
 
-    await insertIfAbsent(db.baselines, 'baselines', Baseline.fromJson);
-    await insertIfAbsent(db.changeLog, 'change_log', ChangeLogRow.fromJson);
+    for (var j in rows('baselines')) {
+      j = {...j, 'periodId': m(_str(j, 'periodId'))};
+      final inc = Baseline.fromJson(j);
+      final has = await (db.select(db.baselines)
+            ..where((b) => b.id.equals(inc.id) | (b.projectId.equals(inc.projectId) & b.plotCode.equals(inc.plotCode))))
+          .get();
+      if (has.isEmpty) {
+        await db.into(db.baselines).insert(inc);
+        r.added++;
+      } else {
+        r.skipped++;
+      }
+    }
+    await byId(db.changeLog, 'change_log', ChangeLogRow.fromJson);
+    // PU yang pohonnya berubah karena impor tetap "selesai" hanya bila paket menyatakannya selesai
+    // dan semua pohon PU itu di HP ini berasal dari paket; selain itu dibuka lagi untuk diperiksa ulang.
+    final pkgMeasurements = rows('measurements').map((e) => _str(e, 'id')).toSet();
+    for (final id in touchedPus) {
+      final mine = await (db.select(db.measurements)..where((x) => x.puId.equals(id))).get();
+      final ok = finishedInPackage.contains(id) && mine.every((x) => pkgMeasurements.contains(x.id));
+      if (!ok) {
+        await (db.update(db.pus)..where((p) => p.id.equals(id) & p.finished.equals(true))).write(const PusCompanion(finished: Value(false)));
+      }
+    }
   });
   return r;
 }
 
+Future<String> _snapshot(AppDb db, Measurement m) async => jsonEncode({
+      ...m.toJson(),
+      'stems': (await (db.select(db.stems)..where((s) => s.measurementId.equals(m.id))).get()).map((e) => e.toJson()).toList(),
+      'damagePoints': (await (db.select(db.damagePoints)..where((s) => s.measurementId.equals(m.id))).get()).map((e) => e.toJson()).toList(),
+    });
+
+Future<void> _log(AppDb db, String rowId, String? oldValue, String? newValue) => db.into(db.changeLog).insert(ChangeLogCompanion.insert(
+    id: const Uuid().v4(), at: DateTime.now(), observer: 'impor paket', targetTable: 'measurements', rowId: rowId,
+    columnName: '*', oldValue: Value(oldValue), newValue: Value(newValue)));
+
 Future<void> _replaceMeasurement(AppDb db, Measurement old, Measurement inc, Future<void> Function() children) async {
+  final before = await _snapshot(db, old);
   await (db.delete(db.stems)..where((s) => s.measurementId.equals(old.id))).go();
   await (db.delete(db.damagePoints)..where((s) => s.measurementId.equals(old.id))).go();
   await (db.delete(db.measurements)..where((s) => s.id.equals(old.id))).go();
   await db.into(db.measurements).insert(inc);
   await children();
-  await db.into(db.changeLog).insert(ChangeLogCompanion.insert(
-      id: const Uuid().v4(), at: DateTime.now(), observer: 'impor paket', targetTable: 'measurements', rowId: inc.id,
-      columnName: '*', oldValue: Value(jsonEncode(old.toJson())), newValue: Value(jsonEncode(inc.toJson()))));
+  await _log(db, inc.id, before, await _snapshot(db, inc));
 }
 
 /// Selesaikan bentrok tag: pakai versi paket (ganti versi lokal) atau biarkan lokal.
+/// Versi yang dibuang selalu tercatat di riwayat.
 Future<void> resolveConflict(AppDb db, TagConflict c, {required bool keepIncoming}) async {
-  if (!keepIncoming) return;
-  final local = await (db.select(db.measurements)..where((m) => m.id.equals(c.localId))).getSingle();
   final inc = Measurement.fromJson(c.incoming);
-  await db.transaction(() => _replaceMeasurement(db, local, inc, () async {
-        for (final s in c.stems) {
-          await db.into(db.stems).insert(Stem.fromJson(s));
-        }
-        for (final p in c.points) {
-          await db.into(db.damagePoints).insert(DamagePointRow.fromJson(p));
-        }
-      }));
+  if (!keepIncoming) {
+    await _log(db, inc.id, jsonEncode({...c.incoming, 'stems': c.stems, 'damagePoints': c.points}), null);
+    return;
+  }
+  final local = await (db.select(db.measurements)..where((m) => m.id.equals(c.localId))).getSingle();
+  await db.transaction(() async {
+    await _replaceMeasurement(db, local, inc, () async {
+      for (final s in c.stems) {
+        await db.into(db.stems).insert(Stem.fromJson(s));
+      }
+      for (final p in c.points) {
+        await db.into(db.damagePoints).insert(DamagePointRow.fromJson(p));
+      }
+    });
+    await (db.update(db.pus)..where((p) => p.id.equals(inc.puId) & p.finished.equals(true))).write(const PusCompanion(finished: Value(false)));
+  });
 }

@@ -129,15 +129,15 @@ Map<String, List<int>> _layer(String name, List<DbfField> fields, List<_Feature>
 
 const puFields = [
   DbfField.c('PLOT', 20), DbfField.c('PU', 20), DbfField.c('PENGAMAT', 40), DbfField.n('AKURASI', 8, 1), DbfField.n('LERENG', 6, 1),
-  DbfField.n('N_POHON', 5, 0), DbfField.n('N_MATI', 5, 0), DbfField.n('MORTAL', 6, 1), DbfField.n('LBDS_DBH', 12, 6),
-  DbfField.n('LBDS_DRC', 12, 6), DbfField.n('IK', 8, 3), DbfField.n('VCR', 6, 2), DbfField.n('S_PROD', 6, 2), DbfField.n('S_IK', 4, 0),
+  DbfField.n('N_POHON', 5, 0), DbfField.n('N_MATI', 5, 0), DbfField.n('MORTAL', 6, 2), DbfField.n('LBDS_DBH', 10, 4),
+  DbfField.n('LBDS_DRC', 10, 4), DbfField.n('IK', 8, 2), DbfField.n('VCR', 6, 2), DbfField.n('S_PROD', 6, 2), DbfField.n('S_IK', 4, 0),
   DbfField.n('S_VCR', 4, 0), DbfField.n('TOTAL', 6, 2), DbfField.c('KELAS', 15), DbfField.c('LEMAH', 40), DbfField.n('TOTAL_ABS', 6, 2),
 ];
 
 const treeFields = [
   DbfField.c('PLOT', 20), DbfField.c('PU', 20), DbfField.c('TAG', 10), DbfField.c('JENIS', 40), DbfField.c('STATUS', 10),
   DbfField.c('MATI', 5), DbfField.n('DIAM', 8, 2), DbfField.c('TITIK', 3), DbfField.n('LBDS', 10, 2), DbfField.n('TINGGI', 7, 2),
-  DbfField.n('TBBC', 7, 2), DbfField.n('IK', 8, 3), DbfField.n('VCR', 3, 0), DbfField.c('LENGKAP', 5), DbfField.c('POS_PU', 5),
+  DbfField.n('TBBC', 7, 2), DbfField.n('IK', 8, 2), DbfField.n('VCR', 3, 0), DbfField.c('LENGKAP', 5), DbfField.c('POS_PU', 5),
 ];
 
 /// `pu.*` dan `pohon.*`, WGS84. Titik tanpa koordinat dilewati.

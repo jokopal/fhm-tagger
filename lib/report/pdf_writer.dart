@@ -15,8 +15,8 @@ String _fmt(Object? v) => switch (v) {
       bool b => b ? 'ya' : 'tidak',
       double x when !x.isFinite => '',
       double x when x == x.roundToDouble() && x.abs() < 1e6 => x.toStringAsFixed(0),
-      double x when x.abs() < 0.01 => x.toStringAsFixed(6).replaceAll('.', ','),
-      double x => x.toStringAsFixed(2).replaceAll('.', ','),
+      // Nilai sudah dibulatkan di tables.dart (PRD §6.5); tampilkan s.d. 4 desimal tanpa nol di belakang.
+      double x => x.toStringAsFixed(4).replaceFirst(RegExp(r'0+$'), '').replaceAll('.', ','),
       _ => pdfSafe(v.toString()),
     };
 
@@ -57,9 +57,9 @@ Future<List<int>> buildPdf(ReportData d, {required ByteData regular, required By
     h('1. Ringkasan plot'),
     for (final p in d.plots) ...[
       pw.Text('Plot ${pdfSafe(p.code)} (${p.isFinal ? 'FINAL' : 'SEMENTARA'})', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-      pw.Bullet(text: 'Skor total relatif: ${_fmt(p.rel.plotTotal)} - kelas ${healthName(p.rel.plotClass)}'),
-      if (p.abs != null) pw.Bullet(text: 'Skor total absolut (baseline): ${_fmt(p.abs!.plotTotal)} - kelas ${healthName(p.abs!.plotClass)}'),
-      pw.Bullet(text: 'Skor indikator: produktivitas ${_fmt(p.rel.plotProd)}, kerusakan ${_fmt(p.rel.plotIk)}, tajuk ${_fmt(p.rel.plotVcr)}'),
+      pw.Bullet(text: 'Skor total relatif: ${_fmt(r2(p.rel.plotTotal))} - kelas ${healthName(p.rel.plotClass)}'),
+      if (p.abs != null) pw.Bullet(text: 'Skor total absolut (baseline): ${_fmt(r2(p.abs!.plotTotal))} - kelas ${healthName(p.abs!.plotClass)}'),
+      pw.Bullet(text: 'Skor indikator: produktivitas ${_fmt(r2(p.rel.plotProd))}, kerusakan ${_fmt(r2(p.rel.plotIk))}, tajuk ${_fmt(r2(p.rel.plotVcr))}'),
       if (p.rel.plotWeakest.isNotEmpty)
         pw.Bullet(text: 'Indikator terlemah: ${p.rel.plotWeakest.map(indicatorName).join(', ')}. '
             'Tindak lanjut: prioritaskan pemeriksaan lapangan pada indikator ini.'),

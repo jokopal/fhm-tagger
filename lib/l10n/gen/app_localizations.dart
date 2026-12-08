@@ -1205,6 +1205,42 @@ abstract class L {
   /// In id, this message translates to:
   /// **'Menunggu GPS…'**
   String get waitingGps;
+
+  /// No description provided for @conflictWhere.
+  ///
+  /// In id, this message translates to:
+  /// **'Plot {plot} · PU {pu}'**
+  String conflictWhere(String plot, String pu);
+
+  /// No description provided for @conflictVersion.
+  ///
+  /// In id, this message translates to:
+  /// **'{label}: {observer}, diubah {time}'**
+  String conflictVersion(String label, String observer, String time);
+
+  /// No description provided for @versionLocal.
+  ///
+  /// In id, this message translates to:
+  /// **'HP ini'**
+  String get versionLocal;
+
+  /// No description provided for @versionIncoming.
+  ///
+  /// In id, this message translates to:
+  /// **'Paket'**
+  String get versionIncoming;
+
+  /// No description provided for @importing.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengimpor paket…'**
+  String get importing;
+
+  /// No description provided for @importFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor gagal: {reason}'**
+  String importFailed(String reason);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -588,4 +588,28 @@ class LId extends L {
 
   @override
   String get waitingGps => 'Menunggu GPS…';
+
+  @override
+  String conflictWhere(String plot, String pu) {
+    return 'Plot $plot · PU $pu';
+  }
+
+  @override
+  String conflictVersion(String label, String observer, String time) {
+    return '$label: $observer, diubah $time';
+  }
+
+  @override
+  String get versionLocal => 'HP ini';
+
+  @override
+  String get versionIncoming => 'Paket';
+
+  @override
+  String get importing => 'Mengimpor paket…';
+
+  @override
+  String importFailed(String reason) {
+    return 'Impor gagal: $reason';
+  }
 }

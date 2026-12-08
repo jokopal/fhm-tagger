@@ -91,12 +91,13 @@ class Repo {
   }
 
   Future<String> createMeasurement(String puId, String tagNo) async {
-    final dup = await (db.select(db.measurements)..where((m) => m.puId.equals(puId) & m.tagNo.equals(tagNo))).get();
-    if (dup.isNotEmpty) throw StateError('Tag $tagNo sudah ada di PU ini');
     await _checkOwner('pus', puId);
     final id = _id();
     final projectId = await projectIdOfPu(puId);
     await db.transaction(() async {
+      // Cek tag ganda di dalam transaksi: dua ketukan cepat tidak bisa sama-sama lolos.
+      final dup = await (db.select(db.measurements)..where((m) => m.puId.equals(puId) & m.tagNo.equals(tagNo))).get();
+      if (dup.isNotEmpty) throw StateError('Tag $tagNo sudah ada di PU ini');
       await db.into(db.measurements).insert(MeasurementsCompanion.insert(
           id: id, puId: puId, tagNo: tagNo, status: 'alive', diameterMode: 'diameter', observer: observer(), updatedAt: now()));
       await (db.update(db.projects)..where((p) => p.id.equals(projectId))).write(const ProjectsCompanion(locked: Value(true)));
@@ -332,8 +333,14 @@ class Repo {
   Future<bool> hasBaseline(String plotId) async =>
       await _baselineRow(await _projectIdOfPlot(plotId), (await _plot(plotId)).code) != null;
 
-  Future<Baseline?> _baselineRow(String projectId, String plotCode) =>
-      (db.select(db.baselines)..where((b) => b.projectId.equals(projectId) & b.plotCode.equals(plotCode))).getSingleOrNull();
+  /// Baseline plot; bila ada lebih dari satu (data lama hasil gabung), yang periodenya paling awal dipakai.
+  Future<Baseline?> _baselineRow(String projectId, String plotCode) async {
+    final rows = await (db.select(db.baselines)..where((b) => b.projectId.equals(projectId) & b.plotCode.equals(plotCode))).get();
+    if (rows.length <= 1) return rows.firstOrNull;
+    final periods = {for (final p in await db.select(db.periods).get()) p.id: p.createdAt};
+    rows.sort((a, b) => (periods[a.periodId] ?? DateTime(9999)).compareTo(periods[b.periodId] ?? DateTime(9999)));
+    return rows.first;
+  }
 
   /// Bekukan tabel kelas periode pertama sebagai baseline (PRD §6.7).
   Future<void> freezeBaselineIfFirst(String plotId) async {

@@ -254,5 +254,41 @@
   "saveNext": "Simpan & pohon berikutnya",
   "guide": "Panduan",
   "total": "Total",
-  "waitingGps": "Menunggu GPS…"
+  "waitingGps": "Menunggu GPS…",
+  "conflictWhere": "Plot {plot} · PU {pu}",
+  "@conflictWhere": {
+    "placeholders": {
+      "plot": {
+        "type": "String"
+      },
+      "pu": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictVersion": "{label}: {observer}, diubah {time}",
+  "@conflictVersion": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "observer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "versionLocal": "HP ini",
+  "versionIncoming": "Paket",
+  "importing": "Mengimpor paket…",
+  "importFailed": "Impor gagal: {reason}",
+  "@importFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }
