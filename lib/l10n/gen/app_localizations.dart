@@ -689,6 +689,252 @@ abstract class L {
   /// In id, this message translates to:
   /// **'Kamera tidak tersedia — bidik lewat tepi HP'**
   String get cameraUnavailable;
+
+  /// No description provided for @noDamage.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanpa kerusakan (00/0)'**
+  String get noDamage;
+
+  /// No description provided for @addDamage.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah titik kerusakan'**
+  String get addDamage;
+
+  /// No description provided for @top3Reminder.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat 3 titik paling parah'**
+  String get top3Reminder;
+
+  /// No description provided for @location.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi'**
+  String get location;
+
+  /// No description provided for @damageType.
+  ///
+  /// In id, this message translates to:
+  /// **'Tipe kerusakan'**
+  String get damageType;
+
+  /// No description provided for @severity.
+  ///
+  /// In id, this message translates to:
+  /// **'Keparahan (%)'**
+  String get severity;
+
+  /// No description provided for @threshold.
+  ///
+  /// In id, this message translates to:
+  /// **'ambang {v}%'**
+  String threshold(String v);
+
+  /// No description provided for @bCircumference.
+  ///
+  /// In id, this message translates to:
+  /// **'% dari keliling batang'**
+  String get bCircumference;
+
+  /// No description provided for @bRoots.
+  ///
+  /// In id, this message translates to:
+  /// **'% dari akar/tunggak'**
+  String get bRoots;
+
+  /// No description provided for @bCrown.
+  ///
+  /// In id, this message translates to:
+  /// **'% dari tajuk'**
+  String get bCrown;
+
+  /// No description provided for @bBranches.
+  ///
+  /// In id, this message translates to:
+  /// **'% dari cabang'**
+  String get bBranches;
+
+  /// No description provided for @bFoliage.
+  ///
+  /// In id, this message translates to:
+  /// **'% dari keseluruhan daun'**
+  String get bFoliage;
+
+  /// No description provided for @bFree.
+  ///
+  /// In id, this message translates to:
+  /// **'bebas — jelaskan di catatan'**
+  String get bFree;
+
+  /// No description provided for @wBelowThreshold.
+  ///
+  /// In id, this message translates to:
+  /// **'Di bawah ambang — IK titik 0'**
+  String get wBelowThreshold;
+
+  /// No description provided for @wOddPair.
+  ///
+  /// In id, this message translates to:
+  /// **'Kombinasi lokasi–tipe tidak lazim, periksa lagi'**
+  String get wOddPair;
+
+  /// No description provided for @wNoteRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode 31 wajib catatan'**
+  String get wNoteRequired;
+
+  /// No description provided for @wPhotoNeeded.
+  ///
+  /// In id, this message translates to:
+  /// **'Dekat ambang / ragu — ambil foto'**
+  String get wPhotoNeeded;
+
+  /// No description provided for @wLuxGap.
+  ///
+  /// In id, this message translates to:
+  /// **'Jeda bacaan lux luar & bawah terlalu lama'**
+  String get wLuxGap;
+
+  /// No description provided for @wNote999.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode 999 wajib catatan'**
+  String get wNote999;
+
+  /// No description provided for @errorPrefix.
+  ///
+  /// In id, this message translates to:
+  /// **'Kesalahan: {msg}'**
+  String errorPrefix(String msg);
+
+  /// No description provided for @ikPoint.
+  ///
+  /// In id, this message translates to:
+  /// **'IK titik {v}'**
+  String ikPoint(String v);
+
+  /// No description provided for @ikTree.
+  ///
+  /// In id, this message translates to:
+  /// **'IK pohon {v}'**
+  String ikTree(String v);
+
+  /// No description provided for @photo.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto'**
+  String get photo;
+
+  /// No description provided for @doubtful.
+  ///
+  /// In id, this message translates to:
+  /// **'Ragu'**
+  String get doubtful;
+
+  /// No description provided for @delete.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus'**
+  String get delete;
+
+  /// No description provided for @luxOutside.
+  ///
+  /// In id, this message translates to:
+  /// **'Lux luar tajuk'**
+  String get luxOutside;
+
+  /// No description provided for @luxUnder.
+  ///
+  /// In id, this message translates to:
+  /// **'Lux bawah tajuk'**
+  String get luxUnder;
+
+  /// No description provided for @readSensor.
+  ///
+  /// In id, this message translates to:
+  /// **'Baca sensor HP'**
+  String get readSensor;
+
+  /// No description provided for @sensorUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Sensor cahaya HP tidak tersedia'**
+  String get sensorUnavailable;
+
+  /// No description provided for @densioSpots.
+  ///
+  /// In id, this message translates to:
+  /// **'Titik terang densiometer'**
+  String get densioSpots;
+
+  /// No description provided for @densioGrid25.
+  ///
+  /// In id, this message translates to:
+  /// **'Kisi 25 kotak'**
+  String get densioGrid25;
+
+  /// No description provided for @dieback.
+  ///
+  /// In id, this message translates to:
+  /// **'Dieback (%)'**
+  String get dieback;
+
+  /// No description provided for @radiusN.
+  ///
+  /// In id, this message translates to:
+  /// **'Jari-jari U (m)'**
+  String get radiusN;
+
+  /// No description provided for @radiusE.
+  ///
+  /// In id, this message translates to:
+  /// **'Jari-jari T (m)'**
+  String get radiusE;
+
+  /// No description provided for @radiusS.
+  ///
+  /// In id, this message translates to:
+  /// **'Jari-jari S (m)'**
+  String get radiusS;
+
+  /// No description provided for @radiusW.
+  ///
+  /// In id, this message translates to:
+  /// **'Jari-jari B (m)'**
+  String get radiusW;
+
+  /// No description provided for @lcr.
+  ///
+  /// In id, this message translates to:
+  /// **'Nisbah tajuk hidup'**
+  String get lcr;
+
+  /// No description provided for @transparency.
+  ///
+  /// In id, this message translates to:
+  /// **'Transparansi'**
+  String get transparency;
+
+  /// No description provided for @density.
+  ///
+  /// In id, this message translates to:
+  /// **'Kerapatan'**
+  String get density;
+
+  /// No description provided for @crownDiameter.
+  ///
+  /// In id, this message translates to:
+  /// **'Diameter tajuk'**
+  String get crownDiameter;
+
+  /// No description provided for @crownClasses.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelas tajuk'**
+  String get crownClasses;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

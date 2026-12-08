@@ -120,5 +120,74 @@
   "clinoAim": "Bidik lalu kunci",
   "lockTop": "Kunci puncak",
   "lockBottom": "Kunci pangkal",
-  "cameraUnavailable": "Kamera tidak tersedia — bidik lewat tepi HP"
+  "cameraUnavailable": "Kamera tidak tersedia — bidik lewat tepi HP",
+  "noDamage": "Tanpa kerusakan (00/0)",
+  "addDamage": "Tambah titik kerusakan",
+  "top3Reminder": "Catat 3 titik paling parah",
+  "location": "Lokasi",
+  "damageType": "Tipe kerusakan",
+  "severity": "Keparahan (%)",
+  "threshold": "ambang {v}%",
+  "@threshold": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "bCircumference": "% dari keliling batang",
+  "bRoots": "% dari akar/tunggak",
+  "bCrown": "% dari tajuk",
+  "bBranches": "% dari cabang",
+  "bFoliage": "% dari keseluruhan daun",
+  "bFree": "bebas — jelaskan di catatan",
+  "wBelowThreshold": "Di bawah ambang — IK titik 0",
+  "wOddPair": "Kombinasi lokasi–tipe tidak lazim, periksa lagi",
+  "wNoteRequired": "Kode 31 wajib catatan",
+  "wPhotoNeeded": "Dekat ambang / ragu — ambil foto",
+  "wLuxGap": "Jeda bacaan lux luar & bawah terlalu lama",
+  "wNote999": "Kode 999 wajib catatan",
+  "errorPrefix": "Kesalahan: {msg}",
+  "@errorPrefix": {
+    "placeholders": {
+      "msg": {
+        "type": "String"
+      }
+    }
+  },
+  "ikPoint": "IK titik {v}",
+  "@ikPoint": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "ikTree": "IK pohon {v}",
+  "@ikTree": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "photo": "Foto",
+  "doubtful": "Ragu",
+  "delete": "Hapus",
+  "luxOutside": "Lux luar tajuk",
+  "luxUnder": "Lux bawah tajuk",
+  "readSensor": "Baca sensor HP",
+  "sensorUnavailable": "Sensor cahaya HP tidak tersedia",
+  "densioSpots": "Titik terang densiometer",
+  "densioGrid25": "Kisi 25 kotak",
+  "dieback": "Dieback (%)",
+  "radiusN": "Jari-jari U (m)",
+  "radiusE": "Jari-jari T (m)",
+  "radiusS": "Jari-jari S (m)",
+  "radiusW": "Jari-jari B (m)",
+  "lcr": "Nisbah tajuk hidup",
+  "transparency": "Transparansi",
+  "density": "Kerapatan",
+  "crownDiameter": "Diameter tajuk",
+  "crownClasses": "Kelas tajuk"
 }

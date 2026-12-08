@@ -316,4 +316,135 @@ class LId extends L {
 
   @override
   String get cameraUnavailable => 'Kamera tidak tersedia — bidik lewat tepi HP';
+
+  @override
+  String get noDamage => 'Tanpa kerusakan (00/0)';
+
+  @override
+  String get addDamage => 'Tambah titik kerusakan';
+
+  @override
+  String get top3Reminder => 'Catat 3 titik paling parah';
+
+  @override
+  String get location => 'Lokasi';
+
+  @override
+  String get damageType => 'Tipe kerusakan';
+
+  @override
+  String get severity => 'Keparahan (%)';
+
+  @override
+  String threshold(String v) {
+    return 'ambang $v%';
+  }
+
+  @override
+  String get bCircumference => '% dari keliling batang';
+
+  @override
+  String get bRoots => '% dari akar/tunggak';
+
+  @override
+  String get bCrown => '% dari tajuk';
+
+  @override
+  String get bBranches => '% dari cabang';
+
+  @override
+  String get bFoliage => '% dari keseluruhan daun';
+
+  @override
+  String get bFree => 'bebas — jelaskan di catatan';
+
+  @override
+  String get wBelowThreshold => 'Di bawah ambang — IK titik 0';
+
+  @override
+  String get wOddPair => 'Kombinasi lokasi–tipe tidak lazim, periksa lagi';
+
+  @override
+  String get wNoteRequired => 'Kode 31 wajib catatan';
+
+  @override
+  String get wPhotoNeeded => 'Dekat ambang / ragu — ambil foto';
+
+  @override
+  String get wLuxGap => 'Jeda bacaan lux luar & bawah terlalu lama';
+
+  @override
+  String get wNote999 => 'Kode 999 wajib catatan';
+
+  @override
+  String errorPrefix(String msg) {
+    return 'Kesalahan: $msg';
+  }
+
+  @override
+  String ikPoint(String v) {
+    return 'IK titik $v';
+  }
+
+  @override
+  String ikTree(String v) {
+    return 'IK pohon $v';
+  }
+
+  @override
+  String get photo => 'Foto';
+
+  @override
+  String get doubtful => 'Ragu';
+
+  @override
+  String get delete => 'Hapus';
+
+  @override
+  String get luxOutside => 'Lux luar tajuk';
+
+  @override
+  String get luxUnder => 'Lux bawah tajuk';
+
+  @override
+  String get readSensor => 'Baca sensor HP';
+
+  @override
+  String get sensorUnavailable => 'Sensor cahaya HP tidak tersedia';
+
+  @override
+  String get densioSpots => 'Titik terang densiometer';
+
+  @override
+  String get densioGrid25 => 'Kisi 25 kotak';
+
+  @override
+  String get dieback => 'Dieback (%)';
+
+  @override
+  String get radiusN => 'Jari-jari U (m)';
+
+  @override
+  String get radiusE => 'Jari-jari T (m)';
+
+  @override
+  String get radiusS => 'Jari-jari S (m)';
+
+  @override
+  String get radiusW => 'Jari-jari B (m)';
+
+  @override
+  String get lcr => 'Nisbah tajuk hidup';
+
+  @override
+  String get transparency => 'Transparansi';
+
+  @override
+  String get density => 'Kerapatan';
+
+  @override
+  String get crownDiameter => 'Diameter tajuk';
+
+  @override
+  String get crownClasses => 'Kelas tajuk';
 }

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../app.dart';
 import '../data/repo.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'tree/crown_section.dart';
+import 'tree/damage_section.dart';
 import 'tree/identity_section.dart';
 import 'tree/size_section.dart';
 
@@ -59,5 +61,5 @@ class TreeFormPage extends StatelessWidget {
   }
 }
 
-/// Bagian 3–4 (Task 9).
-List<Widget> extraSections(TreeState st) => const [];
+/// Bagian 3–4: hanya pohon hidup.
+List<Widget> extraSections(TreeState st) => st.m.status == 'alive' ? [DamageSection(st: st), CrownSection(st: st)] : const [];
