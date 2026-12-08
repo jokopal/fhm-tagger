@@ -39,4 +39,20 @@ void main() {
     expect(indicatorLabel(1), 'Sangat sakit');
     expect(weakest({Indicator.productivity: 4, Indicator.damage: 4, Indicator.crown: 9}), [Indicator.productivity, Indicator.damage]);
   });
+  test('tolerance actually exercised at boundary', () {
+    // steps = 0.9999999999999998 → tanpa toleransi skor 1
+    expect(ClassTable.fromValues([0.1, 0.4], ascending: true).score(0.13), 2);
+  });
+  test('values equal up to float error score 10', () {
+    final c = ClassTable.fromValues([3.6, 3.5999999999999996], ascending: false);
+    expect([c.score(3.6), c.score(3.5999999999999996)], [10, 10]);
+  });
+  test('frozen zero-width baseline still shows decline', () {
+    final ik = ClassTable.fromValues([0, 0], ascending: false);
+    expect(ik.score(0), 10);
+    expect(ik.score(5), 1);
+    final vcr = ClassTable.fromValues([4, 4], ascending: true);
+    expect(vcr.score(4), 10);
+    expect(vcr.score(1), 1);
+  });
 }

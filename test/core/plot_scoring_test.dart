@@ -1,3 +1,4 @@
+import 'package:fhm_tagger/core/damage.dart';
 import 'package:fhm_tagger/core/plot_scoring.dart';
 import 'package:fhm_tagger/core/pu_summary.dart';
 import 'package:fhm_tagger/core/scoring.dart';
@@ -55,5 +56,13 @@ void main() {
     expect(base.dbh, isNull);
     final now = scorePlot({'A': pu(drc: 0.001, nDrc: 5, dbh: 0.02, nDbh: 1, ik: 0, vcr: 4)}, baseline: base);
     expect(now.pus['A']!.sDbh, 10);
+  });
+  test('same real IK from different weights scores equally', () {
+    final t = {for (final d in defaultDamageTypes) d.code: d};
+    final ikA = treeIk(const [DamagePoint(location: 1, typeCode: '07', severity: 85)], t);
+    final ikB = treeIk(const [DamagePoint(location: 1, typeCode: '13', severity: 25)], t);
+    final r = scorePlot({'A': pu(drc: 0.002, nDrc: 1, ik: ikA, vcr: 4), 'B': pu(drc: 0.002, nDrc: 1, ik: ikB, vcr: 4)});
+    expect(r.pus['A']!.sIk, 10);
+    expect(r.pus['B']!.sIk, 10);
   });
 }

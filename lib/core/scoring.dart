@@ -19,8 +19,13 @@ class ClassTable {
   double get width => (max - min) / 10;
 
   /// Skor 1–10; di luar rentang (skor absolut) dibatasi ke 1 atau 10.
+  /// Lebar ≈ 0: nilai setara/lebih baik dari tabel → 10, lebih buruk → 1
+  /// (supaya baseline beku berlebar 0 tetap bisa menunjukkan penurunan).
   int score(double v) {
-    if (width <= 0) return 10;
+    if (max - min <= kEps) {
+      final atOrBetter = ascending ? v >= max - kEps : v <= min + kEps;
+      return atOrBetter ? 10 : 1;
+    }
     final steps = ascending ? (v - min) / width : (max - v) / width;
     return ((steps + kEps).floor() + 1).clamp(1, 10);
   }
