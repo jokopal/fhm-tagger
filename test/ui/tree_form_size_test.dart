@@ -74,4 +74,47 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('D = 10,14 m'), findsOneWidget);
   });
+
+  testWidgets('focus kept when last missing field completes', (t) async {
+    t.view.physicalSize = const Size(900, 4000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final db = await pumpApp(t);
+    final (_, pu) = await seedPlot(t, withPu: true);
+    final m = await seed(t, (r) async {
+      final m = await r.createMeasurement(pu!, '1');
+      for (final (c, v) in [
+        ('height_m', 7.0), ('crown_base_m', 2.0), ('lux_outside', 50000.0), ('lux_under', 15000.0),
+        ('dieback', 0.0), ('r_n', 1.2), ('r_e', 1.0), ('r_s', 1.4),
+      ]) {
+        await r.setField('measurements', m, c, v);
+      }
+      await r.addStem(m, 15);
+      return m;
+    });
+    await openPage(t, TreeFormPage(measurementId: m));
+    final rw = find.descendant(of: field('Jari-jari B (m)'), matching: find.byType(EditableText));
+    await t.enterText(rw, '1');
+    await t.pumpAndSettle();
+    expect(find.textContaining('Belum diisi'), findsNothing);
+    expect(t.widget<EditableText>(rw).focusNode.hasFocus, isTrue);
+    await t.enterText(rw, '1,4');
+    await t.pumpAndSettle();
+    expect((await (db.select(db.measurements)..where((x) => x.id.equals(m))).getSingle()).rW, 1.4);
+  });
+
+  testWidgets('clearing a stem value does not show raw error', (t) async {
+    final db = await pumpApp(t);
+    final (_, pu) = await seedPlot(t, withPu: true);
+    final m = await seed(t, (r) async {
+      final m = await r.createMeasurement(pu!, '1');
+      await r.addStem(m, 15);
+      return m;
+    });
+    await openPage(t, TreeFormPage(measurementId: m));
+    await t.enterText(field('Batang 1'), '');
+    await t.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
+    expect((await db.select(db.stems).getSingle()).value, 15);
+  });
 }

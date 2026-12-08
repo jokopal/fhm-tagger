@@ -447,4 +447,11 @@ class LId extends L {
 
   @override
   String get crownClasses => 'Kelas tajuk';
+
+  @override
+  String get deleteTree => 'Hapus pohon';
+
+  @override
+  String get deleteTreeConfirm =>
+      'Hapus pohon ini beserta batang dan titik kerusakannya?';
 }

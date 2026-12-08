@@ -27,6 +27,9 @@ class AutoField extends StatefulWidget {
   final bool numeric, integer;
   final String? suffix;
   final bool enabled;
+
+  /// Kolom wajib (NOT NULL): isian kosong tidak disimpan, nilai lama dipertahankan.
+  final bool required;
   final ValueChanged<Object?>? onSaved;
   const AutoField({
     super.key,
@@ -39,6 +42,7 @@ class AutoField extends StatefulWidget {
     this.integer = false,
     this.suffix,
     this.enabled = true,
+    this.required = false,
     this.onSaved,
   });
 
@@ -82,6 +86,7 @@ class _AutoFieldState extends State<AutoField> {
       v = s.trim().isEmpty ? null : s.trim();
     }
     setState(() => _err = null);
+    if (v == null && widget.required) return;
     try {
       await AppScope.of(context).repo.setField(widget.table, widget.rowId, widget.column, v);
       widget.onSaved?.call(v);

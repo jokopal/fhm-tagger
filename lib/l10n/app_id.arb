@@ -189,5 +189,7 @@
   "transparency": "Transparansi",
   "density": "Kerapatan",
   "crownDiameter": "Diameter tajuk",
-  "crownClasses": "Kelas tajuk"
+  "crownClasses": "Kelas tajuk",
+  "deleteTree": "Hapus pohon",
+  "deleteTreeConfirm": "Hapus pohon ini beserta batang dan titik kerusakannya?"
 }

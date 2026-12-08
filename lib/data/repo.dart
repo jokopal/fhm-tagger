@@ -58,12 +58,16 @@ class Repo {
   }
 
   Future<String> createPlot(String periodId, String code) async {
+    final dup = await (db.select(db.plots)..where((p) => p.periodId.equals(periodId) & p.code.equals(code))).get();
+    if (dup.isNotEmpty) throw StateError('Kode plot $code sudah ada di periode ini');
     final id = _id();
     await db.into(db.plots).insert(PlotsCompanion.insert(id: id, periodId: periodId, code: code));
     return id;
   }
 
   Future<String> createPu(String plotId, String code, {double? lat, double? lon, double? accuracyM}) async {
+    final dup = await (db.select(db.pus)..where((p) => p.plotId.equals(plotId) & p.code.equals(code))).get();
+    if (dup.isNotEmpty) throw StateError('Kode PU $code sudah ada di plot ini');
     final id = _id();
     await db.into(db.pus).insert(PusCompanion.insert(
         id: id, plotId: plotId, code: code, lat: Value(lat), lon: Value(lon), accuracyM: Value(accuracyM),
@@ -73,6 +77,7 @@ class Repo {
 
   Future<void> addWeather(String puId, String condition) async {
     if (!weatherConditions.contains(condition)) throw ArgumentError('Cuaca harus cerah, berawan, atau mendung');
+    await _checkOwner('pus', puId);
     await db.into(db.weatherLogs).insert(WeatherLogsCompanion.insert(id: _id(), puId: puId, at: now(), condition: condition));
   }
 
@@ -88,12 +93,14 @@ class Repo {
   Future<String> createMeasurement(String puId, String tagNo) async {
     final dup = await (db.select(db.measurements)..where((m) => m.puId.equals(puId) & m.tagNo.equals(tagNo))).get();
     if (dup.isNotEmpty) throw StateError('Tag $tagNo sudah ada di PU ini');
+    await _checkOwner('pus', puId);
     final id = _id();
     final projectId = await projectIdOfPu(puId);
     await db.transaction(() async {
       await db.into(db.measurements).insert(MeasurementsCompanion.insert(
           id: id, puId: puId, tagNo: tagNo, status: 'alive', diameterMode: 'diameter', observer: observer(), updatedAt: now()));
       await (db.update(db.projects)..where((p) => p.id.equals(projectId))).write(const ProjectsCompanion(locked: Value(true)));
+      await _reopen(puId);
     });
     return id;
   }
@@ -163,9 +170,27 @@ class Repo {
           id: _id(), at: now(), observer: observer(), targetTable: table, rowId: rowId, columnName: column,
           oldValue: Value(oldV), newValue: Value(newV)));
 
+  /// Perubahan data pohon membuka kembali PU yang sudah selesai.
   Future<void> _touch(String? measurementId) async {
     if (measurementId == null) return;
     await (db.update(db.measurements)..where((m) => m.id.equals(measurementId))).write(MeasurementsCompanion(updatedAt: Value(now())));
+    await _reopen((await _measurement(measurementId)).puId);
+  }
+
+  Future<void> _reopen(String puId) =>
+      (db.update(db.pus)..where((p) => p.id.equals(puId) & p.finished.equals(true))).write(const PusCompanion(finished: Value(false)));
+
+  /// Hapus satu pohon beserta batang & titik kerusakannya.
+  Future<void> deleteTree(String measurementId) async {
+    await _checkOwner('measurements', measurementId);
+    final m = await _measurement(measurementId);
+    await db.transaction(() async {
+      await (db.delete(db.stems)..where((s) => s.measurementId.equals(measurementId))).go();
+      await (db.delete(db.damagePoints)..where((d) => d.measurementId.equals(measurementId))).go();
+      await (db.delete(db.measurements)..where((x) => x.id.equals(measurementId))).go();
+      await _log('measurements', measurementId, '*', 'tag ${m.tagNo}', null);
+      await _reopen(m.puId);
+    });
   }
 
   /// Tulis satu kolom langsung ke DB + riwayat (PRD §5, §7). Nama kolom = nama SQL.
@@ -216,9 +241,10 @@ class Repo {
   }
 
   Future<void> deleteRow(String table, String rowId) async {
+    if (table == 'measurements') return deleteTree(rowId);
     final t = _table(table);
     await _checkOwner(table, rowId);
-    final mid = table == 'measurements' ? null : await _measurementIdOf(table, rowId);
+    final mid = await _measurementIdOf(table, rowId);
     await db.transaction(() async {
       await db.customUpdate('DELETE FROM "$table" WHERE id = ?', variables: [Variable<String>(rowId)], updates: {t}, updateKind: UpdateKind.delete);
       await _log(table, rowId, '*', rowId, null);

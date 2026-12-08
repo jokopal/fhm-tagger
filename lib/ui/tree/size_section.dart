@@ -73,7 +73,7 @@ class SizeSection extends StatelessWidget {
       ]),
       for (final (i, s) in st.stems.indexed)
         Row(key: ValueKey(s.id), children: [
-          Expanded(child: AutoField(table: 'stems', rowId: s.id, column: 'value', label: l.stem(i + 1), initial: s.value)),
+          Expanded(child: AutoField(table: 'stems', rowId: s.id, column: 'value', label: l.stem(i + 1), initial: s.value, required: true)),
           IconButton(icon: const Icon(Icons.remove_circle_outline), onPressed: () => guard(() => repo.deleteRow('stems', s.id))),
         ]),
       Align(

@@ -77,7 +77,7 @@ class DamageSection extends StatelessWidget {
               ]),
               if (st.types[p.typeCode] != null) Text(typeInfo(l, st.types[p.typeCode]!), style: Theme.of(context).textTheme.bodySmall),
               Row(children: [
-                Expanded(child: AutoField(table: 'damage_points', rowId: p.id, column: 'severity', label: l.severity, initial: p.severity)),
+                Expanded(child: AutoField(table: 'damage_points', rowId: p.id, column: 'severity', label: l.severity, initial: p.severity, required: true)),
                 IconButton(
                   tooltip: l.photo,
                   icon: Icon(p.photoPath == null ? Icons.add_a_photo_outlined : Icons.photo),

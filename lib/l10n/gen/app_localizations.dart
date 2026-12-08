@@ -935,6 +935,18 @@ abstract class L {
   /// In id, this message translates to:
   /// **'Kelas tajuk'**
   String get crownClasses;
+
+  /// No description provided for @deleteTree.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus pohon'**
+  String get deleteTree;
+
+  /// No description provided for @deleteTreeConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus pohon ini beserta batang dan titik kerusakannya?'**
+  String get deleteTreeConfirm;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {
