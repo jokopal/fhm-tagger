@@ -1,5 +1,14 @@
 # FHM Tagger
 
+![FHM Tagger: tiga layar aplikasi](docs/images/banner.png)
+
+<p>
+  <a href="../../releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/jokopal/fhm-tagger?color=1F4D2B&label=APK"></a>
+  <a href="../../actions/workflows/test.yml"><img alt="Test" src="https://github.com/jokopal/fhm-tagger/actions/workflows/test.yml/badge.svg"></a>
+  <img alt="Android 7+" src="https://img.shields.io/badge/Android-7.0%2B-1C1F1A">
+  <img alt="Lisensi MIT" src="https://img.shields.io/badge/lisensi-MIT-5A5548">
+</p>
+
 Aplikasi Android **offline** untuk pengukuran *Forest Health Monitoring* (FHM) pada tegakan muda, terutama tanaman reklamasi. Pengamat mencatat pohon per plot dan PU di lapangan tanpa sinyal, lalu aplikasi menghitung skor kesehatan dan membuat laporan.
 
 Untuk peneliti, surveyor, praktisi kehutanan, dan pelajar.
@@ -15,6 +24,23 @@ Untuk peneliti, surveyor, praktisi kehutanan, dan pelajar.
 - Panduan metode di dalam aplikasi.
 
 Aturan hitung lengkap ada di [docs/PRD.md](docs/PRD.md) bagian 6.
+
+## Layar
+
+| Proyek | Form pohon | Skor plot |
+|---|---|---|
+| ![Daftar proyek](docs/images/layar-proyek.png) | ![Form pohon dengan tag aluminium dan baris wajib yang belum diisi](docs/images/layar-form-pohon.png) | ![Skor plot dengan penggaris 1–30](docs/images/layar-skor-plot.png) |
+| Proyek, periode, impor paket | Tag bernomor, ukuran dalam font mono, pita oranye menandai isian wajib yang kosong | Total plot di penggaris kelas 1–30; skor produktivitas, kerusakan, tajuk per PU |
+
+Mockup dari Penpot; angka di layar adalah contoh.
+
+## Desain
+
+Tampilan "tally sheet" diturunkan dari alat lapangan FHM: lembar isian kertas, tag aluminium bernomor, dan pita diameter setinggi 1,3 m. Latar kertas dan teks tinta gelap agar layar terbaca di bawah matahari.
+
+![Papan identitas visual: logo, warna, kelas kesehatan, huruf](docs/images/brand.png)
+
+Warna, huruf, dan aturan komponen: [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
 
 ## Pasang
 
