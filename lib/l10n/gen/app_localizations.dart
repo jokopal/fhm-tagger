@@ -947,6 +947,102 @@ abstract class L {
   /// In id, this message translates to:
   /// **'Hapus pohon ini beserta batang dan titik kerusakannya?'**
   String get deleteTreeConfirm;
+
+  /// No description provided for @report.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan'**
+  String get report;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan & ekspor'**
+  String get reportTitle;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan PDF'**
+  String get exportPdf;
+
+  /// No description provided for @exportXlsx.
+  ///
+  /// In id, this message translates to:
+  /// **'Excel (XLSX)'**
+  String get exportXlsx;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In id, this message translates to:
+  /// **'CSV (ZIP)'**
+  String get exportCsv;
+
+  /// No description provided for @exportShp.
+  ///
+  /// In id, this message translates to:
+  /// **'Shapefile (ZIP, WGS84)'**
+  String get exportShp;
+
+  /// No description provided for @exportPackage.
+  ///
+  /// In id, this message translates to:
+  /// **'Paket data (.fhmt)'**
+  String get exportPackage;
+
+  /// No description provided for @exportPackageHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangan / gabung dengan HP lain'**
+  String get exportPackageHint;
+
+  /// No description provided for @importPackage.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor paket'**
+  String get importPackage;
+
+  /// No description provided for @importDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor selesai: {added} ditambah, {updated} diperbarui, {skipped} dilewati'**
+  String importDone(int added, int updated, int skipped);
+
+  /// No description provided for @conflictTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Bentrok: tag {tag}'**
+  String conflictTitle(String tag);
+
+  /// No description provided for @conflictBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tag ini sudah ada di PU yang sama dengan data berbeda. Pilih versi yang dipakai.'**
+  String get conflictBody;
+
+  /// No description provided for @keepIncoming.
+  ///
+  /// In id, this message translates to:
+  /// **'Pakai versi paket'**
+  String get keepIncoming;
+
+  /// No description provided for @keepLocal.
+  ///
+  /// In id, this message translates to:
+  /// **'Pertahankan versi HP ini'**
+  String get keepLocal;
+
+  /// No description provided for @notPackage.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas bukan paket FHM Tagger'**
+  String get notPackage;
+
+  /// No description provided for @preparing.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyiapkan berkas…'**
+  String get preparing;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

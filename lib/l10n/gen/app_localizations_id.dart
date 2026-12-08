@@ -454,4 +454,57 @@ class LId extends L {
   @override
   String get deleteTreeConfirm =>
       'Hapus pohon ini beserta batang dan titik kerusakannya?';
+
+  @override
+  String get report => 'Laporan';
+
+  @override
+  String get reportTitle => 'Laporan & ekspor';
+
+  @override
+  String get exportPdf => 'Laporan PDF';
+
+  @override
+  String get exportXlsx => 'Excel (XLSX)';
+
+  @override
+  String get exportCsv => 'CSV (ZIP)';
+
+  @override
+  String get exportShp => 'Shapefile (ZIP, WGS84)';
+
+  @override
+  String get exportPackage => 'Paket data (.fhmt)';
+
+  @override
+  String get exportPackageHint => 'Cadangan / gabung dengan HP lain';
+
+  @override
+  String get importPackage => 'Impor paket';
+
+  @override
+  String importDone(int added, int updated, int skipped) {
+    return 'Impor selesai: $added ditambah, $updated diperbarui, $skipped dilewati';
+  }
+
+  @override
+  String conflictTitle(String tag) {
+    return 'Bentrok: tag $tag';
+  }
+
+  @override
+  String get conflictBody =>
+      'Tag ini sudah ada di PU yang sama dengan data berbeda. Pilih versi yang dipakai.';
+
+  @override
+  String get keepIncoming => 'Pakai versi paket';
+
+  @override
+  String get keepLocal => 'Pertahankan versi HP ini';
+
+  @override
+  String get notPackage => 'Berkas bukan paket FHM Tagger';
+
+  @override
+  String get preparing => 'Menyiapkan berkas…';
 }

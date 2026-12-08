@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:fhm_tagger/app.dart';
 import 'package:fhm_tagger/data/db.dart';
 import 'package:fhm_tagger/data/repo.dart';
+import 'package:fhm_tagger/io/app_io.dart';
 import 'package:fhm_tagger/sensors/gps.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,11 +18,30 @@ class FakeLocation implements LocationSource {
 }
 
 /// Pasang aplikasi dengan DB memori. [observer] null = belum ada profil.
+/// Berkas yang dibagikan aplikasi selama test.
+final shared = <String>[];
+
+/// Isi yang dikembalikan pemilih berkas palsu.
+List<int>? pickedBytes;
+
 Future<AppDb> pumpApp(WidgetTester t, {String? observer = 'A', LocationSource? location}) async {
+  shared.clear();
+  pickedBytes = null;
+  final tmp = Directory.systemTemp.createTempSync('fhmui').path;
   SharedPreferences.setMockInitialValues({'observer': ?observer});
   final db = AppDb(NativeDatabase.memory());
   final profile = await Profile.load();
-  await t.pumpWidget(FhmApp(db: db, profile: profile, location: location ?? FakeLocation()));
+  await t.pumpWidget(FhmApp(
+    db: db,
+    profile: profile,
+    location: location ?? FakeLocation(),
+    io: AppIo(
+      share: (paths, _) async => shared.addAll(paths),
+      pickFile: () async => pickedBytes,
+      tempDir: () async => tmp,
+      photoDir: () async => '$tmp/photos',
+    ),
+  ));
   await t.pumpAndSettle();
   addTearDown(() async {
     await t.pumpWidget(const SizedBox.shrink());

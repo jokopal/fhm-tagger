@@ -191,5 +191,41 @@
   "crownDiameter": "Diameter tajuk",
   "crownClasses": "Kelas tajuk",
   "deleteTree": "Hapus pohon",
-  "deleteTreeConfirm": "Hapus pohon ini beserta batang dan titik kerusakannya?"
+  "deleteTreeConfirm": "Hapus pohon ini beserta batang dan titik kerusakannya?",
+  "report": "Laporan",
+  "reportTitle": "Laporan & ekspor",
+  "exportPdf": "Laporan PDF",
+  "exportXlsx": "Excel (XLSX)",
+  "exportCsv": "CSV (ZIP)",
+  "exportShp": "Shapefile (ZIP, WGS84)",
+  "exportPackage": "Paket data (.fhmt)",
+  "exportPackageHint": "Cadangan / gabung dengan HP lain",
+  "importPackage": "Impor paket",
+  "importDone": "Impor selesai: {added} ditambah, {updated} diperbarui, {skipped} dilewati",
+  "@importDone": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "conflictTitle": "Bentrok: tag {tag}",
+  "@conflictTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictBody": "Tag ini sudah ada di PU yang sama dengan data berbeda. Pilih versi yang dipakai.",
+  "keepIncoming": "Pakai versi paket",
+  "keepLocal": "Pertahankan versi HP ini",
+  "notPackage": "Berkas bukan paket FHM Tagger",
+  "preparing": "Menyiapkan berkas…"
 }
