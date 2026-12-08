@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
@@ -186,10 +187,17 @@ class Repo {
     await _checkOwner('measurements', measurementId);
     final m = await _measurement(measurementId);
     await db.transaction(() async {
+      // Nilai lama = isi pohon lengkap (dengan puId): bisa dipulihkan & dibawa paket sebagai penanda hapus.
+      final snapshot = jsonEncode({
+        ...m.toJson(),
+        'stems': (await (db.select(db.stems)..where((s) => s.measurementId.equals(measurementId))).get()).map((e) => e.toJson()).toList(),
+        'damagePoints':
+            (await (db.select(db.damagePoints)..where((d) => d.measurementId.equals(measurementId))).get()).map((e) => e.toJson()).toList(),
+      });
       await (db.delete(db.stems)..where((s) => s.measurementId.equals(measurementId))).go();
       await (db.delete(db.damagePoints)..where((d) => d.measurementId.equals(measurementId))).go();
       await (db.delete(db.measurements)..where((x) => x.id.equals(measurementId))).go();
-      await _log('measurements', measurementId, '*', 'tag ${m.tagNo}', null);
+      await _log('measurements', measurementId, '*', snapshot, null);
       await _reopen(m.puId);
     });
   }

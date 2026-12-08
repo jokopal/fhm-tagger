@@ -31,7 +31,8 @@ class MapPage extends StatefulWidget {
 class _MapPageState extends State<MapPage> {
   List<Pu>? _pus;
   Map<String, HealthClass?> _cls = {};
-  LatLng? _me;
+  LatLng? _me, _ref;
+  bool _located = false;
   late final TileProvider _tiles =
       widget.tiles ?? CachedTileProvider(() async => '${(await getApplicationDocumentsDirectory()).path}/tiles');
 
@@ -49,32 +50,47 @@ class _MapPageState extends State<MapPage> {
       final sc = await s.repo.scorePlotOf(widget.plotId);
       cls = {for (final e in sc.pus.entries) e.key: e.value.cls};
     } catch (_) {}
+    final plot = await (s.db.select(s.db.plots)..where((p) => p.id.equals(widget.plotId))).getSingleOrNull();
     if (mounted) {
       setState(() {
         _pus = pus.where((p) => p.lat != null && p.lon != null).toList();
         _cls = cls;
+        if (plot?.refLat != null && plot?.refLon != null) _ref = LatLng(plot!.refLat!, plot.refLon!);
       });
     }
     final pos = await s.location.current();
-    if (mounted && pos != null) setState(() => _me = LatLng(pos.lat, pos.lon));
+    if (mounted) {
+      setState(() {
+        _located = true;
+        if (pos != null) _me = LatLng(pos.lat, pos.lon);
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
     final pus = _pus;
+    // Pusat peta: PU ber-GPS; bila belum ada, titik acuan plot atau posisi pengguna
+    // (agar ubin bisa dilihat & tersimpan sebelum PU pertama dibuat).
+    final anchors = pus == null
+        ? const <LatLng>[]
+        : pus.isNotEmpty
+            ? [for (final p in pus) LatLng(p.lat!, p.lon!)]
+            : [?(_ref ?? _me)];
+    final waiting = pus == null || (pus.isEmpty && _ref == null && !_located);
     return Scaffold(
       appBar: AppBar(title: Text(l.map)),
-      body: pus == null
+      body: waiting
           ? const Center(child: CircularProgressIndicator())
-          : pus.isEmpty
+          : anchors.isEmpty
               ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(l.noGpsPu, textAlign: TextAlign.center)))
               : FlutterMap(
                   options: MapOptions(
                     initialCameraFit: CameraFit.coordinates(
-                      coordinates: [for (final p in pus) LatLng(p.lat!, p.lon!)],
+                      coordinates: anchors,
                       padding: const EdgeInsets.all(48),
-                      maxZoom: 18,
+                      maxZoom: anchors.length == 1 ? 17 : 18,
                     ),
                     maxZoom: 19,
                   ),
@@ -101,7 +117,7 @@ class _MapPageState extends State<MapPage> {
                           ),
                         ),
                       if (_me != null)
-                        Marker(point: _me!, width: 24, height: 24, child: const Icon(Icons.my_location, color: Colors.blue)),
+                        Marker(point: _me!, width: 24, height: 24, child: const Icon(Icons.my_location, key: ValueKey('me'), color: Colors.blue)),
                     ]),
                     const Scalebar(alignment: Alignment.bottomLeft),
                     const Align(

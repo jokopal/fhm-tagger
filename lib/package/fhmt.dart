@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:archive/archive_io.dart' show ZipFileEncoder;
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
@@ -24,21 +25,31 @@ class ImportResult {
   final List<String> projectIds = [];
 }
 
-Map<String, dynamic> _photoOut(Map<String, dynamic> j, Archive zip) {
+/// Foto yang ikut paket: nama entri ZIP → berkas sumber.
+Map<String, dynamic> _photoOut(Map<String, dynamic> j, Map<String, File> photos) {
   final p = j['photoPath'] as String?;
   if (p == null) return j;
   final f = File(p);
   if (!f.existsSync()) return {...j, 'photoPath': null};
   final name = 'photos/${f.uri.pathSegments.last}';
-  if (zip.findFile(name) == null) {
-    final bytes = f.readAsBytesSync();
-    zip.addFile(ArchiveFile(name, bytes.length, bytes));
-  }
+  photos[name] = f;
   return {...j, 'photoPath': name};
 }
 
-Future<List<int>> exportPackage(AppDb db, String projectId) async {
-  final zip = Archive();
+/// Penanda hapus pohon (riwayat '*' dengan nilai baru kosong). Nilai lama berisi JSON pohon (dengan puId) sejak v1.1.
+bool isTombstone(ChangeLogRow l) => l.targetTable == 'measurements' && l.columnName == '*' && l.newValue == null;
+
+String? _tombstonePu(ChangeLogRow l) {
+  try {
+    final j = jsonDecode(l.oldValue ?? '');
+    return j is Map ? j['puId'] as String? : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<(List<int>, Map<String, File>)> _packageData(AppDb db, String projectId) async {
+  final photos = <String, File>{};
   final project = await (db.select(db.projects)..where((p) => p.id.equals(projectId))).getSingle();
   final species = await (db.select(db.species)..where((s) => s.projectId.equals(projectId))).get();
   final types = await (db.select(db.damageTypes)..where((s) => s.projectId.equals(projectId))).get();
@@ -53,7 +64,10 @@ Future<List<int>> exportPackage(AppDb db, String projectId) async {
   final ids = <String>{
     projectId, ...[species, types, periods, plots, pus, weather, ms, stems, pts, baselines].expand((l) => l.map((e) => (e as dynamic).id as String)),
   };
-  final logs = (await db.select(db.changeLog).get()).where((l) => ids.contains(l.rowId)).toList();
+  final puIds = pus.map((e) => e.id).toSet();
+  final logs = (await db.select(db.changeLog).get())
+      .where((l) => ids.contains(l.rowId) || (isTombstone(l) && puIds.contains(_tombstonePu(l))))
+      .toList();
 
   final data = {
     'format': fhmtFormat,
@@ -65,15 +79,35 @@ Future<List<int>> exportPackage(AppDb db, String projectId) async {
     'plots': plots.map((e) => e.toJson()).toList(),
     'pus': pus.map((e) => e.toJson()).toList(),
     'weather_logs': weather.map((e) => e.toJson()).toList(),
-    'measurements': ms.map((e) => _photoOut(e.toJson(), zip)).toList(),
+    'measurements': ms.map((e) => _photoOut(e.toJson(), photos)).toList(),
     'stems': stems.map((e) => e.toJson()).toList(),
-    'damage_points': pts.map((e) => _photoOut(e.toJson(), zip)).toList(),
+    'damage_points': pts.map((e) => _photoOut(e.toJson(), photos)).toList(),
     'baselines': baselines.map((e) => e.toJson()).toList(),
     'change_log': logs.map((e) => e.toJson()).toList(),
   };
-  final json = utf8.encode(jsonEncode(data));
-  zip.addFile(ArchiveFile('data.json', json.length, json));
+  return (utf8.encode(jsonEncode(data)), photos);
+}
+
+/// Paket di memori (dipakai test & paket kecil).
+Future<List<int>> exportPackage(AppDb db, String projectId) async {
+  final (json, photos) = await _packageData(db, projectId);
+  final zip = Archive()..addFile(ArchiveFile('data.json', json.length, json));
+  for (final e in photos.entries) {
+    final b = e.value.readAsBytesSync();
+    zip.addFile(ArchiveFile(e.key, b.length, b));
+  }
   return ZipEncoder().encode(zip)!;
+}
+
+/// Paket langsung ke berkas: foto dialirkan satu per satu, tidak dimuat ke memori sekaligus.
+Future<void> exportPackageToFile(AppDb db, String projectId, String path) async {
+  final (json, photos) = await _packageData(db, projectId);
+  final enc = ZipFileEncoder()..create(path);
+  enc.addArchiveFile(ArchiveFile('data.json', json.length, json));
+  for (final e in photos.entries) {
+    await enc.addFile(e.value, e.key);
+  }
+  await enc.close();
 }
 
 Map<String, dynamic> _photoIn(Map<String, dynamic> j, Archive zip, String photoDir) {
@@ -226,10 +260,31 @@ Future<ImportResult> _merge(AppDb db, Map<String, dynamic> data, Archive zip, St
     }
     await byId(db.weatherLogs, 'weather_logs', WeatherLog.fromJson, fk: 'puId');
 
+    // Penanda hapus: lokal (jangan hidupkan lagi) + dari paket (hapus juga di sini bila tidak diubah setelahnya).
+    final deletedAt = <String, DateTime>{};
+    for (final l in (await db.select(db.changeLog).get()).where(isTombstone)) {
+      deletedAt[l.rowId] = l.at;
+    }
     final touchedPus = <String>{};
+    for (final l in rows('change_log').map(ChangeLogRow.fromJson).where(isTombstone)) {
+      final local = await (db.select(db.measurements)..where((x) => x.id.equals(l.rowId))).getSingleOrNull();
+      if (local != null && !local.updatedAt.isAfter(l.at)) {
+        await (db.delete(db.stems)..where((x) => x.measurementId.equals(local.id))).go();
+        await (db.delete(db.damagePoints)..where((x) => x.measurementId.equals(local.id))).go();
+        await (db.delete(db.measurements)..where((x) => x.id.equals(local.id))).go();
+        touchedPus.add(local.puId);
+        r.updated++;
+      }
+      if (deletedAt[l.rowId] == null || l.at.isAfter(deletedAt[l.rowId]!)) deletedAt[l.rowId] = l.at;
+    }
     for (final raw in rows('measurements')) {
       final j = {..._photoIn(raw, zip, photoDir), 'puId': m(_str(raw, 'puId'))};
       final inc = Measurement.fromJson(j);
+      final gone = deletedAt[inc.id];
+      if (gone != null && !inc.updatedAt.isAfter(gone)) {
+        r.skipped++;
+        continue;
+      }
       final local = await (db.select(db.measurements)..where((x) => x.id.equals(inc.id))).getSingleOrNull();
       if (local == null) {
         final same = await (db.select(db.measurements)..where((x) => x.puId.equals(inc.puId) & x.tagNo.equals(inc.tagNo))).get();

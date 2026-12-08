@@ -106,8 +106,10 @@ ReportTable classTable(ReportData d) {
   return ReportTable('Kelas skor', ['Plot', 'Indikator', 'Arah', 'Skor', 'Batas bawah', 'Batas atas', 'Min', 'Maks', 'Lebar kelas'], rows);
 }
 
-ReportTable trendTable(ReportData d) => ReportTable('Tren', ['Plot', 'PU', 'Periode', 'Total relatif', 'Total absolut', 'Mortalitas (%)'], [
-      for (final t in d.trend) [t.plot, t.pu ?? '(plot)', t.period, r2(t.relTotal), r2(t.absTotal), r2(t.mortalityPct)],
+ReportTable trendTable(ReportData d) =>
+    ReportTable('Tren', ['Plot', 'PU', 'Periode', 'Status', 'Total relatif', 'Total absolut', 'Mortalitas (%)'], [
+      for (final t in d.trend)
+        [t.plot, t.pu ?? '(plot)', t.period, t.isFinal ? 'FINAL' : 'SEMENTARA', r2(t.relTotal), r2(t.absTotal), r2(t.mortalityPct)],
     ]);
 
 ReportTable metaTable(ReportData d) => ReportTable('Metadata', ['Kunci', 'Nilai'], [

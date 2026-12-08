@@ -47,4 +47,21 @@ void main() {
     final cs = [...HealthClass.values, null].map(classColor).toSet();
     expect(cs.length, HealthClass.values.length + 1);
   });
+
+  testWidgets('map opens on user position when no pu has gps', (t) async {
+    t.view.physicalSize = const Size(900, 1600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await pumpApp(t, location: FakeLocation((lat: -3.5, lon: 122.1, accuracyM: 5)));
+    final plot = await seed(t, (r) async {
+      final p = await r.createProject(name: 'Uji');
+      final pl = await r.createPlot(await r.createPeriod(p, 'S1'), 'Mawar');
+      await r.createPu(pl, '1');
+      return pl;
+    });
+    await openPage(t, MapPage(plotId: plot, tiles: NoTiles()));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byType(FlutterMap), findsOneWidget);
+    expect(find.byKey(const ValueKey('me')), findsOneWidget);
+  });
 }
