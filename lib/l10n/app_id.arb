@@ -54,5 +54,71 @@
   "clsRendah": "Rendah",
   "clsSedang": "Sedang",
   "clsTinggi": "Tinggi",
-  "clsSangatTinggi": "Sangat tinggi"
+  "clsSangatTinggi": "Sangat tinggi",
+  "treeTitle": "Pohon tag {tag}",
+  "@treeTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "secIdentity": "1. Identitas",
+  "secSize": "2. Ukuran",
+  "secDamage": "3. Kerusakan",
+  "secCrown": "4. Tajuk",
+  "species": "Jenis",
+  "speciesOther": "Lainnya",
+  "speciesOtherName": "Nama jenis lain",
+  "distanceM": "Jarak dari pusat PU (m)",
+  "azimuthDeg": "Azimut (°)",
+  "statusAlive": "Hidup",
+  "statusDead": "Mati",
+  "statusMissing": "Hilang",
+  "deathCause": "Penyebab kematian",
+  "note": "Catatan",
+  "modeDiameter": "Diameter (cm)",
+  "modeCircumference": "Keliling (cm)",
+  "addStem": "Tambah batang",
+  "stem": "Batang {n}",
+  "@stem": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "heightTotal": "Tinggi total (m)",
+  "crownBase": "TBBC (m)",
+  "calcHeight": "Hitung tinggi total",
+  "calcCrownBase": "Hitung TBBC",
+  "measurePointInfo": "DBH = diameter setinggi dada (1,3 m) untuk pohon ≥ 1,3 m. DRC = diameter pangkal batang untuk pohon < 1,3 m. Keduanya dihitung terpisah.",
+  "missingFields": "Belum diisi: {fields}",
+  "@missingFields": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "fHeight": "Tinggi total",
+  "fCrownBase": "TBBC",
+  "fStems": "Diameter/keliling",
+  "fDieback": "Dieback",
+  "fRadii": "Jari-jari tajuk",
+  "fLux": "Lux",
+  "fDensio": "Densiometer",
+  "fDeathCause": "Penyebab kematian",
+  "clinoTitle": "Hitung tinggi (klinometer)",
+  "slopeDist": "Jarak miring (m)",
+  "horizDist": "Jarak datar D (m)",
+  "angleTop": "Sudut puncak θa",
+  "angleBottom": "Sudut pangkal θb",
+  "depression": "Pangkal di bawah mata (depresi)",
+  "usePhone": "Pakai sensor HP",
+  "use": "Pakai",
+  "clinoAim": "Bidik lalu kunci",
+  "lockTop": "Kunci puncak",
+  "lockBottom": "Kunci pangkal",
+  "cameraUnavailable": "Kamera tidak tersedia — bidik lewat tepi HP"
 }

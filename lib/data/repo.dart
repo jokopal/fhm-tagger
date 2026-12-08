@@ -235,6 +235,18 @@ class Repo {
     return (await (db.select(db.periods)..where((p) => p.id.equals(plot.periodId))).getSingle()).projectId;
   }
 
+  /// Semua yang dibutuhkan form satu pohon.
+  Future<TreeState> treeState(String measurementId) async {
+    final m = await _measurement(measurementId);
+    final projectId = await projectIdOfPu(m.puId);
+    final types = await damageTypesOf(projectId);
+    final settings = await settingsOf(projectId);
+    final stems = await (db.select(db.stems)..where((s) => s.measurementId.equals(m.id))..orderBy([(s) => OrderingTerm.asc(s.idx)])).get();
+    final pts = await (db.select(db.damagePoints)..where((d) => d.measurementId.equals(m.id))..orderBy([(d) => OrderingTerm.asc(d.idx)])).get();
+    final species = await (db.select(db.species)..where((s) => s.projectId.equals(projectId) & s.active.equals(true))).get();
+    return TreeState(m, stems, pts, types, settings, species, evaluateMeasurement(m, stems, pts, types, settings));
+  }
+
   /// Evaluasi semua pohon satu PU (urut tag).
   Future<List<(Measurement, TreeEval)>> evaluatePu(String puId) async {
     final projectId = await projectIdOfPu(puId);
@@ -316,4 +328,15 @@ class Repo {
             requiresNote: r.requiresNote),
     };
   }
+}
+
+class TreeState {
+  final Measurement m;
+  final List<Stem> stems;
+  final List<DamagePointRow> points;
+  final Map<String, core.DamageType> types;
+  final ProjectSettings settings;
+  final List<SpeciesRow> species;
+  final TreeEval eval;
+  const TreeState(this.m, this.stems, this.points, this.types, this.settings, this.species, this.eval);
 }

@@ -50,6 +50,24 @@ class _AutoFieldState extends State<AutoField> {
   late final _c = TextEditingController(
       text: widget.initial is double ? fmtNum(widget.initial as double, 4) : (widget.initial?.toString() ?? ''));
   String? _err;
+  final _focus = FocusNode();
+
+  @override
+  void didUpdateWidget(AutoField old) {
+    super.didUpdateWidget(old);
+    if (!_focus.hasFocus && widget.initial != old.initial) {
+      final v = widget.initial;
+      final cur = widget.numeric ? parseNum(_c.text) : _c.text;
+      if (cur != v) _c.text = v is double ? fmtNum(v, 4) : (v?.toString() ?? '');
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
 
   Future<void> _save(String s) async {
     Object? v;
@@ -75,6 +93,7 @@ class _AutoFieldState extends State<AutoField> {
   @override
   Widget build(BuildContext context) => TextField(
         controller: _c,
+        focusNode: _focus,
         enabled: widget.enabled,
         keyboardType: widget.numeric ? const TextInputType.numberWithOptions(decimal: true, signed: true) : TextInputType.text,
         decoration: InputDecoration(labelText: widget.label, suffixText: widget.suffix, errorText: _err, isDense: true),

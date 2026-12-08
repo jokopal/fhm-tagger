@@ -419,6 +419,276 @@ abstract class L {
   /// In id, this message translates to:
   /// **'Sangat tinggi'**
   String get clsSangatTinggi;
+
+  /// No description provided for @treeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pohon tag {tag}'**
+  String treeTitle(String tag);
+
+  /// No description provided for @secIdentity.
+  ///
+  /// In id, this message translates to:
+  /// **'1. Identitas'**
+  String get secIdentity;
+
+  /// No description provided for @secSize.
+  ///
+  /// In id, this message translates to:
+  /// **'2. Ukuran'**
+  String get secSize;
+
+  /// No description provided for @secDamage.
+  ///
+  /// In id, this message translates to:
+  /// **'3. Kerusakan'**
+  String get secDamage;
+
+  /// No description provided for @secCrown.
+  ///
+  /// In id, this message translates to:
+  /// **'4. Tajuk'**
+  String get secCrown;
+
+  /// No description provided for @species.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis'**
+  String get species;
+
+  /// No description provided for @speciesOther.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get speciesOther;
+
+  /// No description provided for @speciesOtherName.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama jenis lain'**
+  String get speciesOtherName;
+
+  /// No description provided for @distanceM.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak dari pusat PU (m)'**
+  String get distanceM;
+
+  /// No description provided for @azimuthDeg.
+  ///
+  /// In id, this message translates to:
+  /// **'Azimut (°)'**
+  String get azimuthDeg;
+
+  /// No description provided for @statusAlive.
+  ///
+  /// In id, this message translates to:
+  /// **'Hidup'**
+  String get statusAlive;
+
+  /// No description provided for @statusDead.
+  ///
+  /// In id, this message translates to:
+  /// **'Mati'**
+  String get statusDead;
+
+  /// No description provided for @statusMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Hilang'**
+  String get statusMissing;
+
+  /// No description provided for @deathCause.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyebab kematian'**
+  String get deathCause;
+
+  /// No description provided for @note.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan'**
+  String get note;
+
+  /// No description provided for @modeDiameter.
+  ///
+  /// In id, this message translates to:
+  /// **'Diameter (cm)'**
+  String get modeDiameter;
+
+  /// No description provided for @modeCircumference.
+  ///
+  /// In id, this message translates to:
+  /// **'Keliling (cm)'**
+  String get modeCircumference;
+
+  /// No description provided for @addStem.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah batang'**
+  String get addStem;
+
+  /// No description provided for @stem.
+  ///
+  /// In id, this message translates to:
+  /// **'Batang {n}'**
+  String stem(int n);
+
+  /// No description provided for @heightTotal.
+  ///
+  /// In id, this message translates to:
+  /// **'Tinggi total (m)'**
+  String get heightTotal;
+
+  /// No description provided for @crownBase.
+  ///
+  /// In id, this message translates to:
+  /// **'TBBC (m)'**
+  String get crownBase;
+
+  /// No description provided for @calcHeight.
+  ///
+  /// In id, this message translates to:
+  /// **'Hitung tinggi total'**
+  String get calcHeight;
+
+  /// No description provided for @calcCrownBase.
+  ///
+  /// In id, this message translates to:
+  /// **'Hitung TBBC'**
+  String get calcCrownBase;
+
+  /// No description provided for @measurePointInfo.
+  ///
+  /// In id, this message translates to:
+  /// **'DBH = diameter setinggi dada (1,3 m) untuk pohon ≥ 1,3 m. DRC = diameter pangkal batang untuk pohon < 1,3 m. Keduanya dihitung terpisah.'**
+  String get measurePointInfo;
+
+  /// No description provided for @missingFields.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum diisi: {fields}'**
+  String missingFields(String fields);
+
+  /// No description provided for @fHeight.
+  ///
+  /// In id, this message translates to:
+  /// **'Tinggi total'**
+  String get fHeight;
+
+  /// No description provided for @fCrownBase.
+  ///
+  /// In id, this message translates to:
+  /// **'TBBC'**
+  String get fCrownBase;
+
+  /// No description provided for @fStems.
+  ///
+  /// In id, this message translates to:
+  /// **'Diameter/keliling'**
+  String get fStems;
+
+  /// No description provided for @fDieback.
+  ///
+  /// In id, this message translates to:
+  /// **'Dieback'**
+  String get fDieback;
+
+  /// No description provided for @fRadii.
+  ///
+  /// In id, this message translates to:
+  /// **'Jari-jari tajuk'**
+  String get fRadii;
+
+  /// No description provided for @fLux.
+  ///
+  /// In id, this message translates to:
+  /// **'Lux'**
+  String get fLux;
+
+  /// No description provided for @fDensio.
+  ///
+  /// In id, this message translates to:
+  /// **'Densiometer'**
+  String get fDensio;
+
+  /// No description provided for @fDeathCause.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyebab kematian'**
+  String get fDeathCause;
+
+  /// No description provided for @clinoTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hitung tinggi (klinometer)'**
+  String get clinoTitle;
+
+  /// No description provided for @slopeDist.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak miring (m)'**
+  String get slopeDist;
+
+  /// No description provided for @horizDist.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak datar D (m)'**
+  String get horizDist;
+
+  /// No description provided for @angleTop.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudut puncak θa'**
+  String get angleTop;
+
+  /// No description provided for @angleBottom.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudut pangkal θb'**
+  String get angleBottom;
+
+  /// No description provided for @depression.
+  ///
+  /// In id, this message translates to:
+  /// **'Pangkal di bawah mata (depresi)'**
+  String get depression;
+
+  /// No description provided for @usePhone.
+  ///
+  /// In id, this message translates to:
+  /// **'Pakai sensor HP'**
+  String get usePhone;
+
+  /// No description provided for @use.
+  ///
+  /// In id, this message translates to:
+  /// **'Pakai'**
+  String get use;
+
+  /// No description provided for @clinoAim.
+  ///
+  /// In id, this message translates to:
+  /// **'Bidik lalu kunci'**
+  String get clinoAim;
+
+  /// No description provided for @lockTop.
+  ///
+  /// In id, this message translates to:
+  /// **'Kunci puncak'**
+  String get lockTop;
+
+  /// No description provided for @lockBottom.
+  ///
+  /// In id, this message translates to:
+  /// **'Kunci pangkal'**
+  String get lockBottom;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamera tidak tersedia — bidik lewat tepi HP'**
+  String get cameraUnavailable;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

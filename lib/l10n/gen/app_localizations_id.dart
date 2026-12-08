@@ -174,4 +174,146 @@ class LId extends L {
 
   @override
   String get clsSangatTinggi => 'Sangat tinggi';
+
+  @override
+  String treeTitle(String tag) {
+    return 'Pohon tag $tag';
+  }
+
+  @override
+  String get secIdentity => '1. Identitas';
+
+  @override
+  String get secSize => '2. Ukuran';
+
+  @override
+  String get secDamage => '3. Kerusakan';
+
+  @override
+  String get secCrown => '4. Tajuk';
+
+  @override
+  String get species => 'Jenis';
+
+  @override
+  String get speciesOther => 'Lainnya';
+
+  @override
+  String get speciesOtherName => 'Nama jenis lain';
+
+  @override
+  String get distanceM => 'Jarak dari pusat PU (m)';
+
+  @override
+  String get azimuthDeg => 'Azimut (°)';
+
+  @override
+  String get statusAlive => 'Hidup';
+
+  @override
+  String get statusDead => 'Mati';
+
+  @override
+  String get statusMissing => 'Hilang';
+
+  @override
+  String get deathCause => 'Penyebab kematian';
+
+  @override
+  String get note => 'Catatan';
+
+  @override
+  String get modeDiameter => 'Diameter (cm)';
+
+  @override
+  String get modeCircumference => 'Keliling (cm)';
+
+  @override
+  String get addStem => 'Tambah batang';
+
+  @override
+  String stem(int n) {
+    return 'Batang $n';
+  }
+
+  @override
+  String get heightTotal => 'Tinggi total (m)';
+
+  @override
+  String get crownBase => 'TBBC (m)';
+
+  @override
+  String get calcHeight => 'Hitung tinggi total';
+
+  @override
+  String get calcCrownBase => 'Hitung TBBC';
+
+  @override
+  String get measurePointInfo =>
+      'DBH = diameter setinggi dada (1,3 m) untuk pohon ≥ 1,3 m. DRC = diameter pangkal batang untuk pohon < 1,3 m. Keduanya dihitung terpisah.';
+
+  @override
+  String missingFields(String fields) {
+    return 'Belum diisi: $fields';
+  }
+
+  @override
+  String get fHeight => 'Tinggi total';
+
+  @override
+  String get fCrownBase => 'TBBC';
+
+  @override
+  String get fStems => 'Diameter/keliling';
+
+  @override
+  String get fDieback => 'Dieback';
+
+  @override
+  String get fRadii => 'Jari-jari tajuk';
+
+  @override
+  String get fLux => 'Lux';
+
+  @override
+  String get fDensio => 'Densiometer';
+
+  @override
+  String get fDeathCause => 'Penyebab kematian';
+
+  @override
+  String get clinoTitle => 'Hitung tinggi (klinometer)';
+
+  @override
+  String get slopeDist => 'Jarak miring (m)';
+
+  @override
+  String get horizDist => 'Jarak datar D (m)';
+
+  @override
+  String get angleTop => 'Sudut puncak θa';
+
+  @override
+  String get angleBottom => 'Sudut pangkal θb';
+
+  @override
+  String get depression => 'Pangkal di bawah mata (depresi)';
+
+  @override
+  String get usePhone => 'Pakai sensor HP';
+
+  @override
+  String get use => 'Pakai';
+
+  @override
+  String get clinoAim => 'Bidik lalu kunci';
+
+  @override
+  String get lockTop => 'Kunci puncak';
+
+  @override
+  String get lockBottom => 'Kunci pangkal';
+
+  @override
+  String get cameraUnavailable => 'Kamera tidak tersedia — bidik lewat tepi HP';
 }
