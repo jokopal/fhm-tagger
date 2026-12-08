@@ -34,9 +34,28 @@ class PlotPage extends StatelessWidget {
     final l = L.of(context);
     final code = await askName(context, l.puCode);
     if (code == null || !context.mounted) return;
-    final pos = await s.location.current();
-    final id = await s.repo.createPu(plotId, code, lat: pos?.lat, lon: pos?.lon, accuracyM: pos?.accuracyM);
+    // Tunggu GPS (≤ 20 dtk) di balik dialog modal: menampilkan proses & mencegah PU ganda.
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(content: Row(children: [const CircularProgressIndicator(), const SizedBox(width: 16), Text(l.waitingGps)])),
+      ),
+    );
+    final String id;
+    try {
+      final pos = await s.location.current();
+      id = await s.repo.createPu(plotId, code, lat: pos?.lat, lon: pos?.lon, accuracyM: pos?.accuracyM);
+    } catch (e) {
+      if (context.mounted) {
+        Navigator.pop(context);
+        showError(context, e);
+      }
+      return;
+    }
     if (!context.mounted) return;
+    Navigator.pop(context);
     await Navigator.push(context, MaterialPageRoute(builder: (_) => PuPage(puId: id)));
   }
 
@@ -123,7 +142,7 @@ class _ScoreSheetState extends State<ScoreSheet> {
                   DataColumn(label: Text(l.productivity)),
                   DataColumn(label: Text(l.damage)),
                   DataColumn(label: Text(l.crown)),
-                  const DataColumn(label: Text('Total')),
+                  DataColumn(label: Text(l.total)),
                   DataColumn(label: Text(l.healthClass)),
                   DataColumn(label: Text(l.weakest)),
                 ], rows: [

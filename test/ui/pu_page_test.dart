@@ -13,7 +13,7 @@ void main() {
     await t.tap(find.byTooltip('Tambah'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(EditableText), '1');
-    await t.tap(find.text('Simpan'));
+    await t.tap(find.text('Simpan').last);
     await t.pumpAndSettle();
     final pu = (await db.select(db.pus).get()).single;
     expect(pu.lat, isNull);
@@ -28,7 +28,7 @@ void main() {
     await t.tap(find.byTooltip('Tambah'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(EditableText), '1');
-    await t.tap(find.text('Simpan'));
+    await t.tap(find.text('Simpan').last);
     await t.pumpAndSettle();
     final pu = (await db.select(db.pus).get()).single;
     expect(pu.lat, -3.5);
@@ -44,7 +44,7 @@ void main() {
     expect(find.text('Kondisi cuaca sekarang?'), findsOneWidget);
     await t.tap(find.text('cerah'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Simpan'));
+    await t.tap(find.text('Simpan').last);
     await t.pumpAndSettle();
     expect((await db.select(db.weatherLogs).get()).length, 1);
     expect((await db.select(db.measurements).get()).single.tagNo, '1');

@@ -11,6 +11,12 @@ import 'tree_form_page.dart';
 import 'widgets/fields.dart';
 import 'widgets/name_dialog.dart';
 
+/// Tag berikutnya = tag angka terbesar di PU + 1.
+String nextTagNo(List<Measurement> existing) {
+  final nums = existing.map((m) => int.tryParse(m.tagNo)).whereType<int>();
+  return '${nums.isEmpty ? 1 : nums.reduce((a, b) => a > b ? a : b) + 1}';
+}
+
 class PuPage extends StatelessWidget {
   final String puId;
   const PuPage({super.key, required this.puId});
@@ -43,9 +49,7 @@ class PuPage extends StatelessWidget {
   Future<void> _addTree(BuildContext context, List<Measurement> existing) async {
     final s = AppScope.of(context);
     if (!await ensureWeather(context, puId) || !context.mounted) return;
-    final nums = existing.map((m) => int.tryParse(m.tagNo)).whereType<int>();
-    final next = nums.isEmpty ? 1 : nums.reduce((a, b) => a > b ? a : b) + 1;
-    final tag = await askName(context, L.of(context).tagNo, initial: '$next');
+    final tag = await askName(context, L.of(context).tagNo, initial: nextTagNo(existing));
     if (tag == null || !context.mounted) return;
     try {
       final id = await s.repo.createMeasurement(puId, tag);

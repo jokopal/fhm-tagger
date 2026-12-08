@@ -16,18 +16,19 @@ String basisLabel(L l, SeverityBasis b) => switch (b) {
 String typeInfo(L l, DamageType t) =>
     [if (t.threshold != null) l.threshold(fmtNum(t.threshold)), basisLabel(l, t.basis)].join(' · ');
 
-/// Lokasi kerusakan 1–9 (0 = tanpa kerusakan → 0 titik).
-const damageLocations = {
-  1: 'Akar terbuka & tunggak',
-  2: 'Akar & batang bawah',
-  3: 'Batang bagian bawah',
-  4: 'Batang bawah & atas',
-  5: 'Batang bagian atas',
-  6: 'Batang di dalam tajuk',
-  7: 'Cabang',
-  8: 'Pucuk & tunas',
-  9: 'Daun',
-};
+/// Lokasi kerusakan 1–9 (0 = tanpa kerusakan → 0 titik; ITTO Tabel 1).
+String locationName(L l, int loc) => switch (loc) {
+      1 => l.loc1,
+      2 => l.loc2,
+      3 => l.loc3,
+      4 => l.loc4,
+      5 => l.loc5,
+      6 => l.loc6,
+      7 => l.loc7,
+      8 => l.loc8,
+      9 => l.loc9,
+      _ => '$loc',
+    };
 
 /// Dialog titik kerusakan baru. Hasil: (lokasi, kode, keparahan).
 Future<(int, String, double)?> askDamagePoint(BuildContext context, Map<String, DamageType> types) =>
@@ -60,7 +61,7 @@ class _DamageDialogState extends State<_DamageDialog> {
             initialValue: _loc,
             isExpanded: true,
             decoration: InputDecoration(labelText: l.location),
-            items: [for (final e in damageLocations.entries) DropdownMenuItem(value: e.key, child: Text('${e.key} ${e.value}'))],
+            items: [for (var i = 1; i <= 9; i++) DropdownMenuItem(value: i, child: Text('$i ${locationName(L.of(context), i)}'))],
             onChanged: (v) => setState(() => _loc = v),
           ),
           DropdownButtonFormField<String>(

@@ -513,4 +513,79 @@ class LId extends L {
 
   @override
   String get noGpsPu => 'Belum ada PU dengan koordinat GPS di plot ini.';
+
+  @override
+  String get death001 => 'mati sejak awal';
+
+  @override
+  String get death100 => 'serangga';
+
+  @override
+  String get death200 => 'penyakit';
+
+  @override
+  String get death300 => 'api';
+
+  @override
+  String get death400 => 'hewan';
+
+  @override
+  String get death500 => 'cuaca';
+
+  @override
+  String get death600 => 'kompetisi';
+
+  @override
+  String get death700 => 'manusia/penebangan';
+
+  @override
+  String get death800 => 'tidak diketahui';
+
+  @override
+  String get death999 => 'lainnya';
+
+  @override
+  String get loc1 => 'Akar terbuka & tunggak';
+
+  @override
+  String get loc2 => 'Akar & batang bawah';
+
+  @override
+  String get loc3 => 'Batang bagian bawah';
+
+  @override
+  String get loc4 => 'Batang bawah & atas';
+
+  @override
+  String get loc5 => 'Batang bagian atas';
+
+  @override
+  String get loc6 => 'Batang di dalam tajuk';
+
+  @override
+  String get loc7 => 'Cabang';
+
+  @override
+  String get loc8 => 'Pucuk & tunas';
+
+  @override
+  String get loc9 => 'Daun';
+
+  @override
+  String get invalidNumber => 'Angka tidak valid';
+
+  @override
+  String get intRequired => 'Harus bilangan bulat';
+
+  @override
+  String get saveNext => 'Simpan & pohon berikutnya';
+
+  @override
+  String get guide => 'Panduan';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get waitingGps => 'Menunggu GPS…';
 }

@@ -13,6 +13,9 @@ Finder field(String label) => find.widgetWithText(TextField, label);
 
 void main() {
   testWidgets('typing diameter shows LBDS live', (t) async {
+    t.view.physicalSize = const Size(900, 4000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     await pumpApp(t);
     final m = await seedTree(t);
     await openPage(t, TreeFormPage(measurementId: m));
@@ -21,7 +24,7 @@ void main() {
     await t.tap(find.text('Tambah batang'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(EditableText).last, '15');
-    await t.tap(find.text('Simpan'));
+    await t.tap(find.text('Simpan').last);
     await t.pumpAndSettle();
     expect(find.textContaining('176,71 cm²'), findsOneWidget);
     expect(find.textContaining('DBH'), findsWidgets);

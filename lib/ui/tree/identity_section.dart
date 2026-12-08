@@ -7,6 +7,21 @@ import '../widgets/fields.dart';
 
 const deathCauseCodes = ['001', '100', '200', '300', '400', '500', '600', '700', '800', '999'];
 
+/// Nama kode penyebab kematian (PRD §5, ITTO hal. 12).
+String deathCauseName(L l, String code) => switch (code) {
+      '001' => l.death001,
+      '100' => l.death100,
+      '200' => l.death200,
+      '300' => l.death300,
+      '400' => l.death400,
+      '500' => l.death500,
+      '600' => l.death600,
+      '700' => l.death700,
+      '800' => l.death800,
+      '999' => l.death999,
+      _ => code,
+    };
+
 class SectionTitle extends StatelessWidget {
   final String text;
   const SectionTitle(this.text, {super.key});
@@ -39,6 +54,7 @@ class IdentitySection extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionTitle(l.secIdentity),
       DropdownButtonFormField<String>(
+        key: ValueKey('species-$speciesValue'),
         initialValue: speciesValue,
         decoration: InputDecoration(labelText: l.species, isDense: true),
         items: [
@@ -56,7 +72,7 @@ class IdentitySection extends StatelessWidget {
         },
       ),
       if (speciesValue == other)
-        AutoField(table: 'measurements', rowId: m.id, column: 'species_other', label: l.speciesOtherName, initial: m.speciesOther, numeric: false),
+        AutoField(table: 'measurements', rowId: m.id, column: 'species_other', label: l.speciesOtherName, initial: m.speciesOther, numeric: false, emptyValue: ''),
       Row(children: [
         Expanded(child: AutoField(table: 'measurements', rowId: m.id, column: 'distance_m', label: l.distanceM, initial: m.distanceM)),
         const SizedBox(width: 12),
@@ -76,7 +92,7 @@ class IdentitySection extends StatelessWidget {
         DropdownButtonFormField<String>(
           initialValue: m.deathCause,
           decoration: InputDecoration(labelText: l.deathCause, isDense: true),
-          items: [for (final c in deathCauseCodes) DropdownMenuItem(value: c, child: Text(c))],
+          items: [for (final c in deathCauseCodes) DropdownMenuItem(value: c, child: Text('$c – ${deathCauseName(l, c)}'))],
           onChanged: (v) => set('death_cause', v),
         ),
         AutoField(table: 'measurements', rowId: m.id, column: 'note', label: l.note, initial: m.note, numeric: false),

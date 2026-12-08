@@ -1055,6 +1055,156 @@ abstract class L {
   /// In id, this message translates to:
   /// **'Belum ada PU dengan koordinat GPS di plot ini.'**
   String get noGpsPu;
+
+  /// No description provided for @death001.
+  ///
+  /// In id, this message translates to:
+  /// **'mati sejak awal'**
+  String get death001;
+
+  /// No description provided for @death100.
+  ///
+  /// In id, this message translates to:
+  /// **'serangga'**
+  String get death100;
+
+  /// No description provided for @death200.
+  ///
+  /// In id, this message translates to:
+  /// **'penyakit'**
+  String get death200;
+
+  /// No description provided for @death300.
+  ///
+  /// In id, this message translates to:
+  /// **'api'**
+  String get death300;
+
+  /// No description provided for @death400.
+  ///
+  /// In id, this message translates to:
+  /// **'hewan'**
+  String get death400;
+
+  /// No description provided for @death500.
+  ///
+  /// In id, this message translates to:
+  /// **'cuaca'**
+  String get death500;
+
+  /// No description provided for @death600.
+  ///
+  /// In id, this message translates to:
+  /// **'kompetisi'**
+  String get death600;
+
+  /// No description provided for @death700.
+  ///
+  /// In id, this message translates to:
+  /// **'manusia/penebangan'**
+  String get death700;
+
+  /// No description provided for @death800.
+  ///
+  /// In id, this message translates to:
+  /// **'tidak diketahui'**
+  String get death800;
+
+  /// No description provided for @death999.
+  ///
+  /// In id, this message translates to:
+  /// **'lainnya'**
+  String get death999;
+
+  /// No description provided for @loc1.
+  ///
+  /// In id, this message translates to:
+  /// **'Akar terbuka & tunggak'**
+  String get loc1;
+
+  /// No description provided for @loc2.
+  ///
+  /// In id, this message translates to:
+  /// **'Akar & batang bawah'**
+  String get loc2;
+
+  /// No description provided for @loc3.
+  ///
+  /// In id, this message translates to:
+  /// **'Batang bagian bawah'**
+  String get loc3;
+
+  /// No description provided for @loc4.
+  ///
+  /// In id, this message translates to:
+  /// **'Batang bawah & atas'**
+  String get loc4;
+
+  /// No description provided for @loc5.
+  ///
+  /// In id, this message translates to:
+  /// **'Batang bagian atas'**
+  String get loc5;
+
+  /// No description provided for @loc6.
+  ///
+  /// In id, this message translates to:
+  /// **'Batang di dalam tajuk'**
+  String get loc6;
+
+  /// No description provided for @loc7.
+  ///
+  /// In id, this message translates to:
+  /// **'Cabang'**
+  String get loc7;
+
+  /// No description provided for @loc8.
+  ///
+  /// In id, this message translates to:
+  /// **'Pucuk & tunas'**
+  String get loc8;
+
+  /// No description provided for @loc9.
+  ///
+  /// In id, this message translates to:
+  /// **'Daun'**
+  String get loc9;
+
+  /// No description provided for @invalidNumber.
+  ///
+  /// In id, this message translates to:
+  /// **'Angka tidak valid'**
+  String get invalidNumber;
+
+  /// No description provided for @intRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Harus bilangan bulat'**
+  String get intRequired;
+
+  /// No description provided for @saveNext.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan & pohon berikutnya'**
+  String get saveNext;
+
+  /// No description provided for @guide.
+  ///
+  /// In id, this message translates to:
+  /// **'Panduan'**
+  String get guide;
+
+  /// No description provided for @total.
+  ///
+  /// In id, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @waitingGps.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu GPS…'**
+  String get waitingGps;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

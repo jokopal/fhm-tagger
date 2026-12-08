@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app.dart';
 import '../data/repo.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'pu_page.dart';
 import 'tree/crown_section.dart';
 import 'tree/damage_section.dart';
 import 'tree/identity_section.dart';
@@ -63,6 +64,16 @@ class TreeFormPage extends StatelessWidget {
                 },
               ),
             ]),
+            bottomNavigationBar: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Row(children: [
+                  Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(c), child: Text(l.save))),
+                  const SizedBox(width: 8),
+                  Expanded(child: FilledButton(onPressed: () => _saveNext(c, st.m.puId), child: Text(l.saveNext))),
+                ]),
+              ),
+            ),
             body: ListView(padding: const EdgeInsets.all(12), children: [
               if (st.eval.missing.isNotEmpty)
                 Card(
@@ -81,6 +92,19 @@ class TreeFormPage extends StatelessWidget {
         },
       ),
     );
+  }
+}
+
+/// Data sudah tersimpan otomatis; buka pohon tag berikutnya di PU yang sama (PRD §7).
+Future<void> _saveNext(BuildContext c, String puId) async {
+  final s = AppScope.of(c);
+  if (!await PuPage.ensureWeather(c, puId) || !c.mounted) return;
+  try {
+    final existing = await (s.db.select(s.db.measurements)..where((m) => m.puId.equals(puId))).get();
+    final id = await s.repo.createMeasurement(puId, nextTagNo(existing));
+    if (c.mounted) await Navigator.pushReplacement(c, MaterialPageRoute(builder: (_) => TreeFormPage(measurementId: id)));
+  } catch (e) {
+    if (c.mounted) showError(c, e);
   }
 }
 
