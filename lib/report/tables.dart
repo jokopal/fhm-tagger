@@ -1,4 +1,3 @@
-import '../core/plot_scoring.dart';
 import '../core/scoring.dart';
 import 'report_data.dart';
 
