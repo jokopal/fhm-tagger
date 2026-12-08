@@ -5,6 +5,7 @@ import '../data/db.dart';
 import '../data/repo.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'plot_page.dart';
+import 'report_page.dart';
 import 'widgets/name_dialog.dart';
 
 class PeriodPage extends StatelessWidget {
@@ -16,7 +17,13 @@ class PeriodPage extends StatelessWidget {
     final s = AppScope.of(context);
     final l = L.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.plots)),
+      appBar: AppBar(title: Text(l.plots), actions: [
+        TextButton.icon(
+          icon: const Icon(Icons.summarize_outlined),
+          label: Text(l.report),
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ReportPage(periodId: periodId))),
+        ),
+      ]),
       floatingActionButton: FloatingActionButton(
         tooltip: l.add,
         onPressed: () async {

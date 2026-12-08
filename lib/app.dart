@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/db.dart';
 import 'data/repo.dart';
+import 'io/app_io.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'sensors/gps.dart';
 import 'ui/home_page.dart';
@@ -26,8 +27,9 @@ class AppScope extends InheritedWidget {
   final Repo repo;
   final Profile profile;
   final LocationSource location;
+  final AppIo io;
 
-  const AppScope({super.key, required this.db, required this.repo, required this.profile, required this.location, required super.child});
+  const AppScope({super.key, required this.db, required this.repo, required this.profile, required this.location, required this.io, required super.child});
 
   static AppScope of(BuildContext c) => c.dependOnInheritedWidgetOfExactType<AppScope>()!;
 
@@ -39,7 +41,8 @@ class FhmApp extends StatefulWidget {
   final AppDb db;
   final Profile profile;
   final LocationSource location;
-  const FhmApp({super.key, required this.db, required this.profile, required this.location});
+  final AppIo? io;
+  const FhmApp({super.key, required this.db, required this.profile, required this.location, this.io});
 
   @override
   State<FhmApp> createState() => _FhmAppState();
@@ -54,6 +57,7 @@ class _FhmAppState extends State<FhmApp> {
         repo: repo,
         profile: widget.profile,
         location: widget.location,
+        io: widget.io ?? AppIo.platform(),
         child: MaterialApp(
           onGenerateTitle: (c) => L.of(c).appTitle,
           theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2E5E2A))),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app.dart';
+import '../../l10n/gen/app_localizations.dart';
 
 /// Angka dengan koma/titik desimal; '' → null; tak valid → NaN.
 double? parseNum(String s) {
@@ -30,6 +31,9 @@ class AutoField extends StatefulWidget {
 
   /// Kolom wajib (NOT NULL): isian kosong tidak disimpan, nilai lama dipertahankan.
   final bool required;
+
+  /// Nilai yang disimpan saat isian teks dikosongkan (bawaan null).
+  final Object? emptyValue;
   final ValueChanged<Object?>? onSaved;
   const AutoField({
     super.key,
@@ -43,6 +47,7 @@ class AutoField extends StatefulWidget {
     this.suffix,
     this.enabled = true,
     this.required = false,
+    this.emptyValue,
     this.onSaved,
   });
 
@@ -78,12 +83,16 @@ class _AutoFieldState extends State<AutoField> {
     if (widget.numeric) {
       final n = parseNum(s);
       if (n != null && n.isNaN) {
-        setState(() => _err = 'Angka tidak valid');
+        setState(() => _err = L.of(context).invalidNumber);
         return;
       }
-      v = (widget.integer && n != null) ? n.round() : n;
+      if (widget.integer && n != null && n != n.roundToDouble()) {
+        setState(() => _err = L.of(context).intRequired);
+        return;
+      }
+      v = (widget.integer && n != null) ? n.toInt() : n;
     } else {
-      v = s.trim().isEmpty ? null : s.trim();
+      v = s.trim().isEmpty ? widget.emptyValue : s.trim();
     }
     setState(() => _err = null);
     if (v == null && widget.required) return;

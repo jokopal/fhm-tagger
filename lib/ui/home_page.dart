@@ -5,6 +5,8 @@ import 'package:drift/drift.dart' show OrderingTerm;
 
 import '../data/db.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'guide_page.dart';
+import 'import_flow.dart';
 import 'project_page.dart';
 import 'widgets/name_dialog.dart';
 
@@ -45,6 +47,12 @@ class HomePage extends StatelessWidget {
     final s = AppScope.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(L.of(context).projects), actions: [
+        IconButton(
+          tooltip: L.of(context).guide,
+          icon: const Icon(Icons.menu_book_outlined),
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GuidePage())),
+        ),
+        IconButton(tooltip: L.of(context).importPackage, icon: const Icon(Icons.file_open_outlined), onPressed: () => importFlow(context)),
         TextButton(onPressed: () => askName(context, L.of(context).observerName, initial: s.profile.value ?? '').then((n) {
               if (n != null) s.profile.save(n);
             }), child: Text(s.profile.value ?? '')),

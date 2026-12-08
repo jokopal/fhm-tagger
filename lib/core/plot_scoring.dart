@@ -22,7 +22,12 @@ class PlotScore {
   final double? plotTotal;
   final HealthClass? plotClass;
   final PlotBaseline tables;
-  const PlotScore(this.pus, this.plotTotal, this.plotClass, this.tables);
+
+  /// Rata-rata skor indikator PU yang dinilai, dan indikator terlemah tingkat plot.
+  final double? plotProd, plotIk, plotVcr;
+  final List<Indicator> plotWeakest;
+  const PlotScore(this.pus, this.plotTotal, this.plotClass, this.tables,
+      {this.plotProd, this.plotIk, this.plotVcr, this.plotWeakest = const []});
 }
 
 /// Skor PU & plot (PRD §6.6). Tanpa [baseline] = relatif; dengan [baseline] = absolut.
@@ -66,7 +71,18 @@ PlotScore scorePlot(Map<String, PuSummary> pus, {PlotBaseline? baseline}) {
 
   final totals = scores.values.map((s) => s.total).whereType<double>().toList();
   final plotTotal = totals.isEmpty ? null : totals.reduce((a, b) => a + b) / totals.length;
-  return PlotScore(scores, plotTotal, plotTotal == null ? null : healthClass(plotTotal), tables);
+  double? mean(Iterable<num?> xs) {
+    final v = xs.whereType<num>().toList();
+    return v.isEmpty ? null : v.reduce((a, b) => a + b) / v.length;
+  }
+
+  final scored = scores.values.where((s) => s.total != null);
+  final prod = mean(scored.map((s) => s.sProd)), ik = mean(scored.map((s) => s.sIk)), vc = mean(scored.map((s) => s.sVcr));
+  return PlotScore(scores, plotTotal, plotTotal == null ? null : healthClass(plotTotal), tables,
+      plotProd: prod,
+      plotIk: ik,
+      plotVcr: vc,
+      plotWeakest: prod == null ? const [] : weakest({Indicator.productivity: prod, Indicator.damage: ik!, Indicator.crown: vc!}));
 }
 
 Map<String, Object?>? _tableToMap(ClassTable? t) => t == null ? null : {'min': t.min, 'max': t.max, 'ascending': t.ascending};

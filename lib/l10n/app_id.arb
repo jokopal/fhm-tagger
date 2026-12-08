@@ -191,5 +191,104 @@
   "crownDiameter": "Diameter tajuk",
   "crownClasses": "Kelas tajuk",
   "deleteTree": "Hapus pohon",
-  "deleteTreeConfirm": "Hapus pohon ini beserta batang dan titik kerusakannya?"
+  "deleteTreeConfirm": "Hapus pohon ini beserta batang dan titik kerusakannya?",
+  "report": "Laporan",
+  "reportTitle": "Laporan & ekspor",
+  "exportPdf": "Laporan PDF",
+  "exportXlsx": "Excel (XLSX)",
+  "exportCsv": "CSV (ZIP)",
+  "exportShp": "Shapefile (ZIP, WGS84)",
+  "exportPackage": "Paket data (.fhmt)",
+  "exportPackageHint": "Cadangan / gabung dengan HP lain",
+  "importPackage": "Impor paket",
+  "importDone": "Impor selesai: {added} ditambah, {updated} diperbarui, {skipped} dilewati",
+  "@importDone": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "conflictTitle": "Bentrok: tag {tag}",
+  "@conflictTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictBody": "Tag ini sudah ada di PU yang sama dengan data berbeda. Pilih versi yang dipakai.",
+  "keepIncoming": "Pakai versi paket",
+  "keepLocal": "Pertahankan versi HP ini",
+  "notPackage": "Berkas bukan paket FHM Tagger",
+  "preparing": "Menyiapkan berkas…",
+  "map": "Peta",
+  "noGpsPu": "Belum ada PU dengan koordinat GPS di plot ini.",
+  "death001": "mati sejak awal",
+  "death100": "serangga",
+  "death200": "penyakit",
+  "death300": "api",
+  "death400": "hewan",
+  "death500": "cuaca",
+  "death600": "kompetisi",
+  "death700": "manusia/penebangan",
+  "death800": "tidak diketahui",
+  "death999": "lainnya",
+  "loc1": "Akar terbuka & tunggak",
+  "loc2": "Akar & batang bawah",
+  "loc3": "Batang bagian bawah",
+  "loc4": "Batang bawah & atas",
+  "loc5": "Batang bagian atas",
+  "loc6": "Batang di dalam tajuk",
+  "loc7": "Cabang",
+  "loc8": "Pucuk & tunas",
+  "loc9": "Daun",
+  "invalidNumber": "Angka tidak valid",
+  "intRequired": "Harus bilangan bulat",
+  "saveNext": "Simpan & pohon berikutnya",
+  "guide": "Panduan",
+  "total": "Total",
+  "waitingGps": "Menunggu GPS…",
+  "conflictWhere": "Plot {plot} · PU {pu}",
+  "@conflictWhere": {
+    "placeholders": {
+      "plot": {
+        "type": "String"
+      },
+      "pu": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictVersion": "{label}: {observer}, diubah {time}",
+  "@conflictVersion": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "observer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "versionLocal": "HP ini",
+  "versionIncoming": "Paket",
+  "importing": "Mengimpor paket…",
+  "importFailed": "Impor gagal: {reason}",
+  "@importFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

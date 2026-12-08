@@ -947,6 +947,300 @@ abstract class L {
   /// In id, this message translates to:
   /// **'Hapus pohon ini beserta batang dan titik kerusakannya?'**
   String get deleteTreeConfirm;
+
+  /// No description provided for @report.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan'**
+  String get report;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan & ekspor'**
+  String get reportTitle;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan PDF'**
+  String get exportPdf;
+
+  /// No description provided for @exportXlsx.
+  ///
+  /// In id, this message translates to:
+  /// **'Excel (XLSX)'**
+  String get exportXlsx;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In id, this message translates to:
+  /// **'CSV (ZIP)'**
+  String get exportCsv;
+
+  /// No description provided for @exportShp.
+  ///
+  /// In id, this message translates to:
+  /// **'Shapefile (ZIP, WGS84)'**
+  String get exportShp;
+
+  /// No description provided for @exportPackage.
+  ///
+  /// In id, this message translates to:
+  /// **'Paket data (.fhmt)'**
+  String get exportPackage;
+
+  /// No description provided for @exportPackageHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangan / gabung dengan HP lain'**
+  String get exportPackageHint;
+
+  /// No description provided for @importPackage.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor paket'**
+  String get importPackage;
+
+  /// No description provided for @importDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor selesai: {added} ditambah, {updated} diperbarui, {skipped} dilewati'**
+  String importDone(int added, int updated, int skipped);
+
+  /// No description provided for @conflictTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Bentrok: tag {tag}'**
+  String conflictTitle(String tag);
+
+  /// No description provided for @conflictBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tag ini sudah ada di PU yang sama dengan data berbeda. Pilih versi yang dipakai.'**
+  String get conflictBody;
+
+  /// No description provided for @keepIncoming.
+  ///
+  /// In id, this message translates to:
+  /// **'Pakai versi paket'**
+  String get keepIncoming;
+
+  /// No description provided for @keepLocal.
+  ///
+  /// In id, this message translates to:
+  /// **'Pertahankan versi HP ini'**
+  String get keepLocal;
+
+  /// No description provided for @notPackage.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas bukan paket FHM Tagger'**
+  String get notPackage;
+
+  /// No description provided for @preparing.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyiapkan berkas…'**
+  String get preparing;
+
+  /// No description provided for @map.
+  ///
+  /// In id, this message translates to:
+  /// **'Peta'**
+  String get map;
+
+  /// No description provided for @noGpsPu.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada PU dengan koordinat GPS di plot ini.'**
+  String get noGpsPu;
+
+  /// No description provided for @death001.
+  ///
+  /// In id, this message translates to:
+  /// **'mati sejak awal'**
+  String get death001;
+
+  /// No description provided for @death100.
+  ///
+  /// In id, this message translates to:
+  /// **'serangga'**
+  String get death100;
+
+  /// No description provided for @death200.
+  ///
+  /// In id, this message translates to:
+  /// **'penyakit'**
+  String get death200;
+
+  /// No description provided for @death300.
+  ///
+  /// In id, this message translates to:
+  /// **'api'**
+  String get death300;
+
+  /// No description provided for @death400.
+  ///
+  /// In id, this message translates to:
+  /// **'hewan'**
+  String get death400;
+
+  /// No description provided for @death500.
+  ///
+  /// In id, this message translates to:
+  /// **'cuaca'**
+  String get death500;
+
+  /// No description provided for @death600.
+  ///
+  /// In id, this message translates to:
+  /// **'kompetisi'**
+  String get death600;
+
+  /// No description provided for @death700.
+  ///
+  /// In id, this message translates to:
+  /// **'manusia/penebangan'**
+  String get death700;
+
+  /// No description provided for @death800.
+  ///
+  /// In id, this message translates to:
+  /// **'tidak diketahui'**
+  String get death800;
+
+  /// No description provided for @death999.
+  ///
+  /// In id, this message translates to:
+  /// **'lainnya'**
+  String get death999;
+
+  /// No description provided for @loc1.
+  ///
+  /// In id, this message translates to:
+  /// **'Akar terbuka & tunggak'**
+  String get loc1;
+
+  /// No description provided for @loc2.
+  ///
+  /// In id, this message translates to:
+  /// **'Akar & batang bawah'**
+  String get loc2;
+
+  /// No description provided for @loc3.
+  ///
+  /// In id, this message translates to:
+  /// **'Batang bagian bawah'**
+  String get loc3;
+
+  /// No description provided for @loc4.
+  ///
+  /// In id, this message translates to:
+  /// **'Batang bawah & atas'**
+  String get loc4;
+
+  /// No description provided for @loc5.
+  ///
+  /// In id, this message translates to:
+  /// **'Batang bagian atas'**
+  String get loc5;
+
+  /// No description provided for @loc6.
+  ///
+  /// In id, this message translates to:
+  /// **'Batang di dalam tajuk'**
+  String get loc6;
+
+  /// No description provided for @loc7.
+  ///
+  /// In id, this message translates to:
+  /// **'Cabang'**
+  String get loc7;
+
+  /// No description provided for @loc8.
+  ///
+  /// In id, this message translates to:
+  /// **'Pucuk & tunas'**
+  String get loc8;
+
+  /// No description provided for @loc9.
+  ///
+  /// In id, this message translates to:
+  /// **'Daun'**
+  String get loc9;
+
+  /// No description provided for @invalidNumber.
+  ///
+  /// In id, this message translates to:
+  /// **'Angka tidak valid'**
+  String get invalidNumber;
+
+  /// No description provided for @intRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Harus bilangan bulat'**
+  String get intRequired;
+
+  /// No description provided for @saveNext.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan & pohon berikutnya'**
+  String get saveNext;
+
+  /// No description provided for @guide.
+  ///
+  /// In id, this message translates to:
+  /// **'Panduan'**
+  String get guide;
+
+  /// No description provided for @total.
+  ///
+  /// In id, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @waitingGps.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu GPS…'**
+  String get waitingGps;
+
+  /// No description provided for @conflictWhere.
+  ///
+  /// In id, this message translates to:
+  /// **'Plot {plot} · PU {pu}'**
+  String conflictWhere(String plot, String pu);
+
+  /// No description provided for @conflictVersion.
+  ///
+  /// In id, this message translates to:
+  /// **'{label}: {observer}, diubah {time}'**
+  String conflictVersion(String label, String observer, String time);
+
+  /// No description provided for @versionLocal.
+  ///
+  /// In id, this message translates to:
+  /// **'HP ini'**
+  String get versionLocal;
+
+  /// No description provided for @versionIncoming.
+  ///
+  /// In id, this message translates to:
+  /// **'Paket'**
+  String get versionIncoming;
+
+  /// No description provided for @importing.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengimpor paket…'**
+  String get importing;
+
+  /// No description provided for @importFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor gagal: {reason}'**
+  String importFailed(String reason);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {
