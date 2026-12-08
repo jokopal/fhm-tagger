@@ -83,4 +83,95 @@ class LId extends L {
 
   @override
   String get edit => 'Ubah';
+
+  @override
+  String get puCode => 'Kode PU';
+
+  @override
+  String get pu => 'PU';
+
+  @override
+  String get trees => 'pohon';
+
+  @override
+  String get finishPu => 'Tandai selesai';
+
+  @override
+  String get finished => 'Selesai';
+
+  @override
+  String get gpsUnavailable =>
+      'GPS tidak tersedia — PU tersimpan tanpa koordinat';
+
+  @override
+  String get gpsRetake => 'Ambil ulang GPS';
+
+  @override
+  String get accuracy => 'akurasi';
+
+  @override
+  String get slopeDeg => 'Lereng (°)';
+
+  @override
+  String get weatherAsk => 'Kondisi cuaca sekarang?';
+
+  @override
+  String get weather => 'Cuaca';
+
+  @override
+  String get tagNo => 'Nomor tag';
+
+  @override
+  String get tag => 'Tag';
+
+  @override
+  String get complete => 'Lengkap';
+
+  @override
+  String get incomplete => 'Belum lengkap';
+
+  @override
+  String get computeScore => 'Hitung skor';
+
+  @override
+  String get relative => 'Relatif';
+
+  @override
+  String get absolute => 'Absolut';
+
+  @override
+  String get noBaseline => 'Belum ada baseline (periode pertama belum final)';
+
+  @override
+  String get plotScore => 'Skor plot';
+
+  @override
+  String get healthClass => 'Kelas';
+
+  @override
+  String get weakest => 'Terlemah';
+
+  @override
+  String get productivity => 'Produktivitas';
+
+  @override
+  String get damage => 'Kerusakan';
+
+  @override
+  String get crown => 'Tajuk';
+
+  @override
+  String get clsSangatRendah => 'Sangat rendah';
+
+  @override
+  String get clsRendah => 'Rendah';
+
+  @override
+  String get clsSedang => 'Sedang';
+
+  @override
+  String get clsTinggi => 'Tinggi';
+
+  @override
+  String get clsSangatTinggi => 'Sangat tinggi';
 }

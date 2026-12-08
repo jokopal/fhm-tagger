@@ -1,0 +1,83 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../app.dart';
+
+/// Angka dengan koma/titik desimal; '' → null; tak valid → NaN.
+double? parseNum(String s) {
+  final t = s.trim().replaceAll(',', '.');
+  if (t.isEmpty) return null;
+  return double.tryParse(t) ?? double.nan;
+}
+
+String fmtNum(double? v, [int digits = 2]) {
+  if (v == null) return '';
+  final s = v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(digits);
+  return s.replaceAll('.', ',');
+}
+
+void showError(BuildContext c, Object e) {
+  final msg = e is StateError ? e.message : (e is ArgumentError ? '${e.message}' : '$e');
+  ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(msg)));
+}
+
+/// Kolom isian yang langsung tersimpan (autosave per kolom, PRD §7).
+class AutoField extends StatefulWidget {
+  final String table, rowId, column, label;
+  final Object? initial;
+  final bool numeric, integer;
+  final String? suffix;
+  final bool enabled;
+  final ValueChanged<Object?>? onSaved;
+  const AutoField({
+    super.key,
+    required this.table,
+    required this.rowId,
+    required this.column,
+    required this.label,
+    this.initial,
+    this.numeric = true,
+    this.integer = false,
+    this.suffix,
+    this.enabled = true,
+    this.onSaved,
+  });
+
+  @override
+  State<AutoField> createState() => _AutoFieldState();
+}
+
+class _AutoFieldState extends State<AutoField> {
+  late final _c = TextEditingController(
+      text: widget.initial is double ? fmtNum(widget.initial as double, 4) : (widget.initial?.toString() ?? ''));
+  String? _err;
+
+  Future<void> _save(String s) async {
+    Object? v;
+    if (widget.numeric) {
+      final n = parseNum(s);
+      if (n != null && n.isNaN) {
+        setState(() => _err = 'Angka tidak valid');
+        return;
+      }
+      v = (widget.integer && n != null) ? n.round() : n;
+    } else {
+      v = s.trim().isEmpty ? null : s.trim();
+    }
+    setState(() => _err = null);
+    try {
+      await AppScope.of(context).repo.setField(widget.table, widget.rowId, widget.column, v);
+      widget.onSaved?.call(v);
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+        controller: _c,
+        enabled: widget.enabled,
+        keyboardType: widget.numeric ? const TextInputType.numberWithOptions(decimal: true, signed: true) : TextInputType.text,
+        decoration: InputDecoration(labelText: widget.label, suffixText: widget.suffix, errorText: _err, isDense: true),
+        onChanged: _save,
+      );
+}

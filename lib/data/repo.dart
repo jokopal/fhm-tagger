@@ -291,6 +291,9 @@ class Repo {
     return scorePlot(summaries, baseline: baseline);
   }
 
+  Future<bool> hasBaseline(String plotId) async =>
+      await _baselineRow(await _projectIdOfPlot(plotId), (await _plot(plotId)).code) != null;
+
   Future<Baseline?> _baselineRow(String projectId, String plotCode) =>
       (db.select(db.baselines)..where((b) => b.projectId.equals(projectId) & b.plotCode.equals(plotCode))).getSingleOrNull();
 

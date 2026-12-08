@@ -55,6 +55,7 @@ class Plots extends Table with _Id {
   TextColumn get note => text().nullable()();
 }
 
+@DataClassName('Pu')
 class Pus extends Table with _Id {
   TextColumn get plotId => text()();
   TextColumn get code => text()();

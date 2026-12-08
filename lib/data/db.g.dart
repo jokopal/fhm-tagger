@@ -2262,7 +2262,7 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
   }
 }
 
-class $PusTable extends Pus with TableInfo<$PusTable, PusData> {
+class $PusTable extends Pus with TableInfo<$PusTable, Pu> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -2391,7 +2391,7 @@ class $PusTable extends Pus with TableInfo<$PusTable, PusData> {
   static const String $name = 'pus';
   @override
   VerificationContext validateIntegrity(
-    Insertable<PusData> instance, {
+    Insertable<Pu> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -2469,9 +2469,9 @@ class $PusTable extends Pus with TableInfo<$PusTable, PusData> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  PusData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  Pu map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return PusData(
+    return Pu(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -2521,7 +2521,7 @@ class $PusTable extends Pus with TableInfo<$PusTable, PusData> {
   }
 }
 
-class PusData extends DataClass implements Insertable<PusData> {
+class Pu extends DataClass implements Insertable<Pu> {
   final String id;
   final String plotId;
   final String code;
@@ -2532,7 +2532,7 @@ class PusData extends DataClass implements Insertable<PusData> {
   final DateTime startedAt;
   final String observer;
   final bool finished;
-  const PusData({
+  const Pu({
     required this.id,
     required this.plotId,
     required this.code,
@@ -2587,12 +2587,12 @@ class PusData extends DataClass implements Insertable<PusData> {
     );
   }
 
-  factory PusData.fromJson(
+  factory Pu.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return PusData(
+    return Pu(
       id: serializer.fromJson<String>(json['id']),
       plotId: serializer.fromJson<String>(json['plotId']),
       code: serializer.fromJson<String>(json['code']),
@@ -2622,7 +2622,7 @@ class PusData extends DataClass implements Insertable<PusData> {
     };
   }
 
-  PusData copyWith({
+  Pu copyWith({
     String? id,
     String? plotId,
     String? code,
@@ -2633,7 +2633,7 @@ class PusData extends DataClass implements Insertable<PusData> {
     DateTime? startedAt,
     String? observer,
     bool? finished,
-  }) => PusData(
+  }) => Pu(
     id: id ?? this.id,
     plotId: plotId ?? this.plotId,
     code: code ?? this.code,
@@ -2645,8 +2645,8 @@ class PusData extends DataClass implements Insertable<PusData> {
     observer: observer ?? this.observer,
     finished: finished ?? this.finished,
   );
-  PusData copyWithCompanion(PusCompanion data) {
-    return PusData(
+  Pu copyWithCompanion(PusCompanion data) {
+    return Pu(
       id: data.id.present ? data.id.value : this.id,
       plotId: data.plotId.present ? data.plotId.value : this.plotId,
       code: data.code.present ? data.code.value : this.code,
@@ -2662,7 +2662,7 @@ class PusData extends DataClass implements Insertable<PusData> {
 
   @override
   String toString() {
-    return (StringBuffer('PusData(')
+    return (StringBuffer('Pu(')
           ..write('id: $id, ')
           ..write('plotId: $plotId, ')
           ..write('code: $code, ')
@@ -2693,7 +2693,7 @@ class PusData extends DataClass implements Insertable<PusData> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is PusData &&
+      (other is Pu &&
           other.id == this.id &&
           other.plotId == this.plotId &&
           other.code == this.code &&
@@ -2706,7 +2706,7 @@ class PusData extends DataClass implements Insertable<PusData> {
           other.finished == this.finished);
 }
 
-class PusCompanion extends UpdateCompanion<PusData> {
+class PusCompanion extends UpdateCompanion<Pu> {
   final Value<String> id;
   final Value<String> plotId;
   final Value<String> code;
@@ -2748,7 +2748,7 @@ class PusCompanion extends UpdateCompanion<PusData> {
        code = Value(code),
        startedAt = Value(startedAt),
        observer = Value(observer);
-  static Insertable<PusData> custom({
+  static Insertable<Pu> custom({
     Expression<String>? id,
     Expression<String>? plotId,
     Expression<String>? code,
@@ -7859,14 +7859,14 @@ class $$PusTableTableManager
         RootTableManager<
           _$AppDb,
           $PusTable,
-          PusData,
+          Pu,
           $$PusTableFilterComposer,
           $$PusTableOrderingComposer,
           $$PusTableAnnotationComposer,
           $$PusTableCreateCompanionBuilder,
           $$PusTableUpdateCompanionBuilder,
-          (PusData, BaseReferences<_$AppDb, $PusTable, PusData>),
-          PusData,
+          (Pu, BaseReferences<_$AppDb, $PusTable, Pu>),
+          Pu,
           PrefetchHooks Function()
         > {
   $$PusTableTableManager(_$AppDb db, $PusTable table)
@@ -7935,8 +7935,8 @@ class $$PusTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$PusTable, PusData>(table),
-                  BaseReferences<_$AppDb, $PusTable, PusData>(db, table, e),
+                  e.readTable<$PusTable, Pu>(table),
+                  BaseReferences<_$AppDb, $PusTable, Pu>(db, table, e),
                 ),
               )
               .toList(),
@@ -7949,14 +7949,14 @@ typedef $$PusTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDb,
       $PusTable,
-      PusData,
+      Pu,
       $$PusTableFilterComposer,
       $$PusTableOrderingComposer,
       $$PusTableAnnotationComposer,
       $$PusTableCreateCompanionBuilder,
       $$PusTableUpdateCompanionBuilder,
-      (PusData, BaseReferences<_$AppDb, $PusTable, PusData>),
-      PusData,
+      (Pu, BaseReferences<_$AppDb, $PusTable, Pu>),
+      Pu,
       PrefetchHooks Function()
     >;
 typedef $$WeatherLogsTableCreateCompanionBuilder =

@@ -1,8 +1,9 @@
 import 'package:drift/native.dart';
 import 'package:fhm_tagger/app.dart';
 import 'package:fhm_tagger/data/db.dart';
+import 'package:fhm_tagger/data/repo.dart';
 import 'package:fhm_tagger/sensors/gps.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -27,3 +28,20 @@ Future<AppDb> pumpApp(WidgetTester t, {String? observer = 'A', LocationSource? l
   });
   return db;
 }
+
+Repo repoOf(WidgetTester t) => AppScope.of(t.element(find.byType(Scaffold).first)).repo;
+
+/// Isi DB lewat Repo aplikasi.
+Future<T> seed<T>(WidgetTester t, Future<T> Function(Repo r) f) => f(repoOf(t));
+
+Future<void> openPage(WidgetTester t, Widget page) async {
+  Navigator.of(t.element(find.byType(Scaffold).first)).push(MaterialPageRoute(builder: (_) => page));
+  await t.pumpAndSettle();
+}
+
+/// Proyek → periode → plot 'Mawar' (+ PU '1' bila [withPu]).
+Future<(String plot, String? pu)> seedPlot(WidgetTester t, {bool withPu = false}) => seed(t, (r) async {
+      final p = await r.createProject(name: 'Uji');
+      final pl = await r.createPlot(await r.createPeriod(p, 'S1'), 'Mawar');
+      return (pl, withPu ? await r.createPu(pl, '1') : null);
+    });

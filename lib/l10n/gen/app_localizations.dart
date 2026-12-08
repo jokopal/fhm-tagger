@@ -239,6 +239,186 @@ abstract class L {
   /// In id, this message translates to:
   /// **'Ubah'**
   String get edit;
+
+  /// No description provided for @puCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode PU'**
+  String get puCode;
+
+  /// No description provided for @pu.
+  ///
+  /// In id, this message translates to:
+  /// **'PU'**
+  String get pu;
+
+  /// No description provided for @trees.
+  ///
+  /// In id, this message translates to:
+  /// **'pohon'**
+  String get trees;
+
+  /// No description provided for @finishPu.
+  ///
+  /// In id, this message translates to:
+  /// **'Tandai selesai'**
+  String get finishPu;
+
+  /// No description provided for @finished.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get finished;
+
+  /// No description provided for @gpsUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'GPS tidak tersedia — PU tersimpan tanpa koordinat'**
+  String get gpsUnavailable;
+
+  /// No description provided for @gpsRetake.
+  ///
+  /// In id, this message translates to:
+  /// **'Ambil ulang GPS'**
+  String get gpsRetake;
+
+  /// No description provided for @accuracy.
+  ///
+  /// In id, this message translates to:
+  /// **'akurasi'**
+  String get accuracy;
+
+  /// No description provided for @slopeDeg.
+  ///
+  /// In id, this message translates to:
+  /// **'Lereng (°)'**
+  String get slopeDeg;
+
+  /// No description provided for @weatherAsk.
+  ///
+  /// In id, this message translates to:
+  /// **'Kondisi cuaca sekarang?'**
+  String get weatherAsk;
+
+  /// No description provided for @weather.
+  ///
+  /// In id, this message translates to:
+  /// **'Cuaca'**
+  String get weather;
+
+  /// No description provided for @tagNo.
+  ///
+  /// In id, this message translates to:
+  /// **'Nomor tag'**
+  String get tagNo;
+
+  /// No description provided for @tag.
+  ///
+  /// In id, this message translates to:
+  /// **'Tag'**
+  String get tag;
+
+  /// No description provided for @complete.
+  ///
+  /// In id, this message translates to:
+  /// **'Lengkap'**
+  String get complete;
+
+  /// No description provided for @incomplete.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum lengkap'**
+  String get incomplete;
+
+  /// No description provided for @computeScore.
+  ///
+  /// In id, this message translates to:
+  /// **'Hitung skor'**
+  String get computeScore;
+
+  /// No description provided for @relative.
+  ///
+  /// In id, this message translates to:
+  /// **'Relatif'**
+  String get relative;
+
+  /// No description provided for @absolute.
+  ///
+  /// In id, this message translates to:
+  /// **'Absolut'**
+  String get absolute;
+
+  /// No description provided for @noBaseline.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada baseline (periode pertama belum final)'**
+  String get noBaseline;
+
+  /// No description provided for @plotScore.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor plot'**
+  String get plotScore;
+
+  /// No description provided for @healthClass.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelas'**
+  String get healthClass;
+
+  /// No description provided for @weakest.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlemah'**
+  String get weakest;
+
+  /// No description provided for @productivity.
+  ///
+  /// In id, this message translates to:
+  /// **'Produktivitas'**
+  String get productivity;
+
+  /// No description provided for @damage.
+  ///
+  /// In id, this message translates to:
+  /// **'Kerusakan'**
+  String get damage;
+
+  /// No description provided for @crown.
+  ///
+  /// In id, this message translates to:
+  /// **'Tajuk'**
+  String get crown;
+
+  /// No description provided for @clsSangatRendah.
+  ///
+  /// In id, this message translates to:
+  /// **'Sangat rendah'**
+  String get clsSangatRendah;
+
+  /// No description provided for @clsRendah.
+  ///
+  /// In id, this message translates to:
+  /// **'Rendah'**
+  String get clsRendah;
+
+  /// No description provided for @clsSedang.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang'**
+  String get clsSedang;
+
+  /// No description provided for @clsTinggi.
+  ///
+  /// In id, this message translates to:
+  /// **'Tinggi'**
+  String get clsTinggi;
+
+  /// No description provided for @clsSangatTinggi.
+  ///
+  /// In id, this message translates to:
+  /// **'Sangat tinggi'**
+  String get clsSangatTinggi;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {
