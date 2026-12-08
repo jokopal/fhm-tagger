@@ -2,6 +2,9 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../core/damage.dart' as core;
+import '../core/plot_scoring.dart';
+import '../core/pu_summary.dart';
+import 'evaluate.dart';
 import 'db.dart';
 import 'settings.dart';
 
@@ -221,6 +224,85 @@ class Repo {
       await _log(table, rowId, '*', rowId, null);
       await _touch(mid);
     });
+  }
+
+  // ---------- evaluasi & skor ----------
+
+  Future<Plot> _plot(String id) => (db.select(db.plots)..where((p) => p.id.equals(id))).getSingle();
+
+  Future<String> _projectIdOfPlot(String plotId) async {
+    final plot = await _plot(plotId);
+    return (await (db.select(db.periods)..where((p) => p.id.equals(plot.periodId))).getSingle()).projectId;
+  }
+
+  /// Evaluasi semua pohon satu PU (urut tag).
+  Future<List<(Measurement, TreeEval)>> evaluatePu(String puId) async {
+    final projectId = await projectIdOfPu(puId);
+    final types = await damageTypesOf(projectId);
+    final settings = await settingsOf(projectId);
+    final ms = await (db.select(db.measurements)..where((m) => m.puId.equals(puId))).get();
+    final out = <(Measurement, TreeEval)>[];
+    for (final m in ms) {
+      final stems = await (db.select(db.stems)..where((s) => s.measurementId.equals(m.id))).get();
+      final pts = await (db.select(db.damagePoints)..where((d) => d.measurementId.equals(m.id))).get();
+      out.add((m, evaluateMeasurement(m, stems, pts, types, settings)));
+    }
+    out.sort((a, b) => _tagOrder(a.$1.tagNo, b.$1.tagNo));
+    return out;
+  }
+
+  static int _tagOrder(String a, String b) {
+    final x = int.tryParse(a), y = int.tryParse(b);
+    return (x != null && y != null) ? x.compareTo(y) : a.compareTo(b);
+  }
+
+  /// Tandai PU selesai; ditolak bila ada pohon belum lengkap / terhalang.
+  Future<void> finishPu(String puId) async {
+    await _checkOwner('pus', puId);
+    final bad = (await evaluatePu(puId)).where((e) => e.$2.blocking).map((e) => e.$1.tagNo).toList();
+    if (bad.isNotEmpty) throw StateError('Pohon belum lengkap: tag ${bad.join(', ')}');
+    await setField('pus', puId, 'finished', true);
+  }
+
+  Future<bool> isPlotFinal(String plotId) async {
+    final pus = await (db.select(db.pus)..where((p) => p.plotId.equals(plotId))).get();
+    if (pus.isEmpty) return false;
+    for (final p in pus) {
+      if (!p.finished) return false;
+      final n = await (db.select(db.measurements)..where((m) => m.puId.equals(p.id))).get();
+      if (n.isEmpty) return false;
+    }
+    return true;
+  }
+
+  /// Skor plot. Pohon yang belum lengkap tidak dihitung (skor SEMENTARA).
+  Future<PlotScore> scorePlotOf(String plotId, {bool absolute = false}) async {
+    final pus = await (db.select(db.pus)..where((p) => p.plotId.equals(plotId))).get();
+    final summaries = <String, PuSummary>{};
+    for (final pu in pus) {
+      final results = (await evaluatePu(pu.id)).map((e) => e.$2.result).whereType<TreeResult>().toList();
+      summaries[pu.code] = summarizePu(results);
+    }
+    PlotBaseline? baseline;
+    if (absolute) {
+      final row = await _baselineRow(await _projectIdOfPlot(plotId), (await _plot(plotId)).code);
+      if (row != null) baseline = baselineFromJson(row.json);
+    }
+    return scorePlot(summaries, baseline: baseline);
+  }
+
+  Future<Baseline?> _baselineRow(String projectId, String plotCode) =>
+      (db.select(db.baselines)..where((b) => b.projectId.equals(projectId) & b.plotCode.equals(plotCode))).getSingleOrNull();
+
+  /// Bekukan tabel kelas periode pertama sebagai baseline (PRD §6.7).
+  Future<void> freezeBaselineIfFirst(String plotId) async {
+    if (!await isPlotFinal(plotId)) return;
+    final plot = await _plot(plotId);
+    final projectId = await _projectIdOfPlot(plotId);
+    if (await _baselineRow(projectId, plot.code) != null) return;
+    final s = await scorePlotOf(plotId);
+    await db.into(db.baselines).insert(BaselinesCompanion.insert(
+        id: _id(), projectId: projectId, plotCode: plot.code, periodId: plot.periodId, json: baselineToJson(s.tables)));
   }
 
   Future<Map<String, core.DamageType>> damageTypesOf(String projectId) async {
