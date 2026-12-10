@@ -15,7 +15,9 @@ Untuk peneliti, surveyor, praktisi kehutanan, dan pelajar.
 
 ## Fitur
 
-- Proyek, periode, plot, dan PU dengan koordinat GPS.
+- Dua metode plot: **FHM baku** (klaster 4 subplot) dan **FHM penyesuaian reklamasi** (plot tunggal r 7,32 m pada transek, batas blok dari KML/GeoJSON atau digambar di peta, intensitas sampling).
+- Produktivitas dalam LBDS per hektare.
+- Proyek, periode, klaster/blok, dan subplot/plot dengan koordinat GPS.
 - Form pohon: DBH/DRC (otomatis dari tinggi 1,3 m), multibatang, kerusakan (lokasi, tipe, keparahan, foto), tajuk dengan luxmeter atau densiometer.
 - Skor 1–30 per PU dan plot: relatif per plot dan absolut terhadap baseline periode pertama.
 - Laporan XLSX, CSV, PDF, dan Shapefile (titik PU dan pohon).

@@ -94,6 +94,9 @@ class Repo {
   Future<String> createPu(String plotId, String code, {double? lat, double? lon, double? accuracyM}) async {
     final dup = await (db.select(db.pus)..where((p) => p.plotId.equals(plotId) & p.code.equals(code))).get();
     if (dup.isNotEmpty) throw StateError('Kode PU $code sudah ada di plot ini');
+    if ((await settingsOfPlot(plotId)).isFhm && (await _pusOf(plotId)).length >= 4) {
+      throw StateError('Klaster FHM hanya berisi 4 subplot');
+    }
     final id = _id();
     await db.into(db.pus).insert(PusCompanion.insert(
         id: id, plotId: plotId, code: code, lat: Value(lat), lon: Value(lon), accuracyM: Value(accuracyM),

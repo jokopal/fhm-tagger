@@ -71,4 +71,9 @@ void main() {
     expect(e.result, isNull);
     expect(e.blocking, isFalse);
   });
+
+  test('cluster cannot have a fifth subplot', () async {
+    final pl = await repo.createCluster(period, 'A');
+    await expectLater(repo.createPu(pl, '5'), throwsStateError);
+  });
 }
