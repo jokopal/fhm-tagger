@@ -26,11 +26,11 @@ class Repo {
 
   String _id() => _uuid.v4();
 
-  Future<String> createProject({required String name, String? institution, String preset = 'none'}) async {
+  Future<String> createProject({required String name, String? institution, String preset = 'none', String method = 'reklamasi'}) async {
     final id = _id();
     await db.transaction(() async {
       await db.into(db.projects).insert(ProjectsCompanion.insert(
-          id: id, name: name, institution: Value(institution), settingsJson: const ProjectSettings().toJson(), createdAt: now()));
+          id: id, name: name, institution: Value(institution), settingsJson: (method == 'fhm' ? const ProjectSettings.fhm() : const ProjectSettings()).toJson(), createdAt: now()));
       for (final t in core.defaultDamageTypes) {
         await db.into(db.damageTypes).insert(DamageTypesCompanion.insert(
             id: _id(), projectId: id, code: t.code, name: t.name, threshold: Value(t.threshold),
