@@ -162,6 +162,132 @@ abstract class L {
   /// **'Nama periode (mis. 2026-S2)'**
   String get periodName;
 
+  /// No description provided for @methodTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Metode plot'**
+  String get methodTitle;
+
+  /// No description provided for @methodFhm.
+  ///
+  /// In id, this message translates to:
+  /// **'FHM baku (klaster)'**
+  String get methodFhm;
+
+  /// No description provided for @methodReklamasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyesuaian reklamasi'**
+  String get methodReklamasi;
+
+  /// No description provided for @cluster.
+  ///
+  /// In id, this message translates to:
+  /// **'Klaster'**
+  String get cluster;
+
+  /// No description provided for @clusterCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode klaster'**
+  String get clusterCode;
+
+  /// No description provided for @block.
+  ///
+  /// In id, this message translates to:
+  /// **'Blok'**
+  String get block;
+
+  /// No description provided for @blockCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode blok'**
+  String get blockCode;
+
+  /// No description provided for @subplot.
+  ///
+  /// In id, this message translates to:
+  /// **'Subplot'**
+  String get subplot;
+
+  /// No description provided for @plotUnit.
+  ///
+  /// In id, this message translates to:
+  /// **'Plot'**
+  String get plotUnit;
+
+  /// No description provided for @unitCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode plot'**
+  String get unitCode;
+
+  /// No description provided for @clusterScore.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor klaster'**
+  String get clusterScore;
+
+  /// No description provided for @blockScore.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor blok'**
+  String get blockScore;
+
+  /// No description provided for @needTwoUnits.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor relatif butuh minimal 2 unit pembanding; dengan 1 unit semua skor 10.'**
+  String get needTwoUnits;
+
+  /// No description provided for @minDiameter.
+  ///
+  /// In id, this message translates to:
+  /// **'Diameter minimum (cm)'**
+  String get minDiameter;
+
+  /// No description provided for @plotRadius.
+  ///
+  /// In id, this message translates to:
+  /// **'Jari-jari plot (m)'**
+  String get plotRadius;
+
+  /// No description provided for @measurePoint.
+  ///
+  /// In id, this message translates to:
+  /// **'Titik ukur diameter'**
+  String get measurePoint;
+
+  /// No description provided for @pointAuto.
+  ///
+  /// In id, this message translates to:
+  /// **'Otomatis'**
+  String get pointAuto;
+
+  /// No description provided for @pointDbh.
+  ///
+  /// In id, this message translates to:
+  /// **'1,3 m'**
+  String get pointDbh;
+
+  /// No description provided for @pointDrc.
+  ///
+  /// In id, this message translates to:
+  /// **'Pangkal'**
+  String get pointDrc;
+
+  /// No description provided for @measureHeight.
+  ///
+  /// In id, this message translates to:
+  /// **'Tinggi ukur (m)'**
+  String get measureHeight;
+
+  /// No description provided for @outsideRadius.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak melebihi jari-jari plot ({r} m)'**
+  String outsideRadius(String r);
+
   /// No description provided for @plots.
   ///
   /// In id, this message translates to:

@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:material_ui/material_ui.dart';
 
 import '../app.dart';
@@ -8,6 +9,7 @@ import '../l10n/gen/app_localizations.dart';
 import 'map_page.dart';
 import 'pu_page.dart';
 import 'widgets/fields.dart';
+import 'widgets/gps_wait.dart';
 import 'widgets/name_dialog.dart';
 
 String healthLabel(L l, HealthClass? c) => switch (c) {
@@ -29,67 +31,57 @@ class PlotPage extends StatelessWidget {
   final String plotId;
   const PlotPage({super.key, required this.plotId});
 
-  Future<void> _addPu(BuildContext context) async {
+  Future<void> _addPu(BuildContext context, bool fhm) async {
     final s = AppScope.of(context);
     final l = L.of(context);
-    final code = await askName(context, l.puCode);
+    final code = await askName(context, fhm ? l.subplot : l.unitCode);
     if (code == null || !context.mounted) return;
-    // Tunggu GPS (≤ 20 dtk) di balik dialog modal: menampilkan proses & mencegah PU ganda.
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => PopScope(
-        canPop: false,
-        child: AlertDialog(content: Row(children: [const CircularProgressIndicator(), const SizedBox(width: 16), Text(l.waitingGps)])),
-      ),
-    );
-    final String id;
-    try {
-      final pos = await s.location.current();
-      id = await s.repo.createPu(plotId, code, lat: pos?.lat, lon: pos?.lon, accuracyM: pos?.accuracyM);
-    } catch (e) {
-      if (context.mounted) {
-        Navigator.pop(context);
-        showError(context, e);
-      }
-      return;
-    }
-    if (!context.mounted) return;
-    Navigator.pop(context);
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => PuPage(puId: id)));
+    final id = await withGpsDialog(
+        context, (pos) => s.repo.createPu(plotId, code, lat: pos?.lat, lon: pos?.lon, accuracyM: pos?.accuracyM));
+    if (id != null && context.mounted) await Navigator.push(context, MaterialPageRoute(builder: (_) => PuPage(puId: id)));
   }
 
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final l = L.of(context);
-    return StreamBuilder<Plot>(
-      stream: (s.db.select(s.db.plots)..where((p) => p.id.equals(plotId))).watchSingle(),
-      builder: (c, snap) {
-        final plot = snap.data;
-        return Scaffold(
-          appBar: AppBar(title: Text('${l.plots} ${plot?.code ?? ''}'), actions: [
-            IconButton(
-              tooltip: l.map,
-              icon: const Icon(Icons.map_outlined),
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MapPage(plotId: plotId))),
-            ),
-            TextButton.icon(
-              icon: const Icon(Icons.calculate_outlined),
-              label: Text(l.computeScore),
-              onPressed: () => showModalBottomSheet(context: c, isScrollControlled: true, builder: (_) => ScoreSheet(plotId: plotId)),
-            ),
-          ]),
-          floatingActionButton: FloatingActionButton(tooltip: l.add, onPressed: () => _addPu(c), child: const Icon(Icons.add)),
-          body: RowList<Pu>(
-            stream: (s.db.select(s.db.pus)..where((p) => p.plotId.equals(plotId))).watch(),
-            item: (c, pu) => ListTile(
-              leading: Icon(pu.finished ? Icons.check_circle : Icons.radio_button_unchecked),
-              title: Text('${l.pu} ${pu.code}'),
-              subtitle: Text('${pu.observer}${pu.lat == null ? '' : ' · ${pu.lat!.toStringAsFixed(5)}, ${pu.lon!.toStringAsFixed(5)}'}'),
-              onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => PuPage(puId: pu.id))),
-            ),
-          ),
+    return FutureBuilder(
+      future: s.repo.settingsOfPlot(plotId),
+      builder: (context, settings) {
+        final fhm = settings.data?.isFhm ?? false;
+        final unit = fhm ? l.subplot : l.plotUnit;
+        return StreamBuilder<Plot>(
+          stream: (s.db.select(s.db.plots)..where((p) => p.id.equals(plotId))).watchSingle(),
+          builder: (c, snap) {
+            final plot = snap.data;
+            return Scaffold(
+              appBar: AppBar(title: Text('${fhm ? l.cluster : l.block} ${plot?.code ?? ''}'), actions: [
+                IconButton(
+                  tooltip: l.map,
+                  icon: const Icon(Icons.map_outlined),
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MapPage(plotId: plotId))),
+                ),
+                TextButton.icon(
+                  icon: const Icon(Icons.calculate_outlined),
+                  label: Text(l.computeScore),
+                  onPressed: () => showModalBottomSheet(context: c, isScrollControlled: true, builder: (_) => ScoreSheet(plotId: plotId)),
+                ),
+              ]),
+              floatingActionButton: FloatingActionButton(tooltip: l.add, onPressed: () => _addPu(c, fhm), child: const Icon(Icons.add)),
+              body: RowList<Pu>(
+                stream: (s.db.select(s.db.pus)
+                      ..where((p) => p.plotId.equals(plotId))
+                      ..orderBy([(p) => OrderingTerm.asc(p.code)]))
+                    .watch(),
+                item: (c, pu) => ListTile(
+                  leading: Icon(pu.finished ? Icons.check_circle : Icons.radio_button_unchecked),
+                  title: Text('$unit ${pu.code}'),
+                  subtitle: Text('${pu.observer}${pu.lat == null ? '' : ' · ${pu.lat!.toStringAsFixed(5)}, ${pu.lon!.toStringAsFixed(5)}'}'),
+                  onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => PuPage(puId: pu.id))),
+                ),
+              ),
+            );
+          },
         );
       },
     );
@@ -107,8 +99,11 @@ class ScoreSheet extends StatefulWidget {
 class _ScoreSheetState extends State<ScoreSheet> {
   bool _abs = false;
 
+  bool _fhm = false;
+
   Future<(PlotScore, bool, bool)> _load() async {
     final repo = AppScope.of(context).repo;
+    _fhm = (await repo.settingsOfPlot(widget.plotId)).isFhm;
     await repo.freezeBaselineIfFirst(widget.plotId);
     final fin = await repo.isPlotFinal(widget.plotId);
     final hasBase = await repo.hasBaseline(widget.plotId);
@@ -138,7 +133,7 @@ class _ScoreSheetState extends State<ScoreSheet> {
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: DataTable(columns: [
-                  DataColumn(label: Text(l.pu)),
+                  DataColumn(label: Text(_fhm ? l.subplot : l.plotUnit)),
                   DataColumn(label: Text(l.productivity)),
                   DataColumn(label: Text(l.damage)),
                   DataColumn(label: Text(l.crown)),
@@ -159,7 +154,8 @@ class _ScoreSheetState extends State<ScoreSheet> {
                 ]),
               ),
               const Divider(),
-              Text('${l.plotScore}: ${n(score.plotTotal)} · ${healthLabel(l, score.plotClass)} · ${fin ? l.finalLabel : l.provisional}',
+              if (score.units < 2) Text(l.needTwoUnits, style: TextStyle(color: Theme.of(c).colorScheme.error)),
+              Text('${_fhm ? l.clusterScore : l.blockScore}: ${n(score.plotTotal)} · ${healthLabel(l, score.plotClass)} · ${fin ? l.finalLabel : l.provisional}',
                   style: Theme.of(c).textTheme.titleMedium),
             ]);
           },

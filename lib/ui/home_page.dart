@@ -18,6 +18,7 @@ class HomePage extends StatelessWidget {
     final s = AppScope.of(context);
     final name = TextEditingController(), inst = TextEditingController();
     var preset = false;
+    var method = 'reklamasi';
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -26,6 +27,15 @@ class HomePage extends StatelessWidget {
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: name, autofocus: true, decoration: InputDecoration(labelText: l.projectName)),
             TextField(controller: inst, decoration: InputDecoration(labelText: l.institution)),
+            DropdownButtonFormField<String>(
+              initialValue: method,
+              decoration: InputDecoration(labelText: l.methodTitle),
+              items: [
+                DropdownMenuItem(value: 'reklamasi', child: Text(l.methodReklamasi)),
+                DropdownMenuItem(value: 'fhm', child: Text(l.methodFhm)),
+              ],
+              onChanged: (v) => method = v ?? method,
+            ),
             CheckboxListTile(value: preset, title: Text(l.presetNickel), onChanged: (v) => set(() => preset = v ?? false)),
           ]),
           actions: [
@@ -39,7 +49,8 @@ class HomePage extends StatelessWidget {
     await s.repo.createProject(
         name: name.text.trim(),
         institution: inst.text.trim().isEmpty ? null : inst.text.trim(),
-        preset: preset ? 'reklamasi_nikel' : 'none');
+        preset: preset ? 'reklamasi_nikel' : 'none',
+        method: method);
   }
 
   @override

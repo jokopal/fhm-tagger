@@ -48,6 +48,11 @@ class Repo {
 
   Future<ProjectSettings> settingsOf(String projectId) async => ProjectSettings.fromJson((await project(projectId)).settingsJson);
 
+  Future<ProjectSettings> settingsOfPeriod(String periodId) async =>
+      settingsOf((await (db.select(db.periods)..where((p) => p.id.equals(periodId))).getSingle()).projectId);
+
+  Future<ProjectSettings> settingsOfPlot(String plotId) async => settingsOf(await _projectIdOfPlot(plotId));
+
   Future<void> updateSettings(String projectId, ProjectSettings s) async {
     if ((await project(projectId)).locked) throw StateError('Pengaturan terkunci: proyek sudah berisi data pohon');
     await (db.update(db.projects)..where((p) => p.id.equals(projectId))).write(ProjectsCompanion(settingsJson: Value(s.toJson())));

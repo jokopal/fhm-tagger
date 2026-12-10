@@ -78,6 +78,8 @@ class IdentitySection extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(child: AutoField(table: 'measurements', rowId: m.id, column: 'azimuth_deg', label: l.azimuthDeg, initial: m.azimuthDeg)),
       ]),
+      if (m.distanceM != null && m.distanceM! > st.settings.radiusM)
+        Text(l.outsideRadius(fmtNum(st.settings.radiusM)), style: TextStyle(color: Theme.of(context).colorScheme.error)),
       const SizedBox(height: 12),
       SegmentedButton<String>(
         segments: [

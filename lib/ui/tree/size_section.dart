@@ -54,6 +54,20 @@ class SizeSection extends StatelessWidget {
         Expanded(child: AutoField(key: const ValueKey('crown_base_m'), table: 'measurements', rowId: m.id, column: 'crown_base_m', label: l.crownBase, initial: m.crownBaseM)),
         IconButton(tooltip: l.calcCrownBase, icon: const Icon(Icons.straighten), onPressed: () => calc('crown_base_m', total: false)),
       ]),
+      if (!st.settings.isFhm) ...[
+        const SizedBox(height: 12),
+        Text(l.measurePoint),
+        SegmentedButton<String>(
+          segments: [
+            ButtonSegment(value: '', label: Text(l.pointAuto)),
+            ButtonSegment(value: 'dbh', label: Text(l.pointDbh)),
+            ButtonSegment(value: 'drc', label: Text(l.pointDrc)),
+          ],
+          selected: {m.measurePoint ?? ''},
+          onSelectionChanged: (v) => guard(() => repo.setField('measurements', m.id, 'measure_point', v.first.isEmpty ? null : v.first)),
+        ),
+        AutoField(table: 'measurements', rowId: m.id, column: 'measure_height_m', label: l.measureHeight, initial: m.measureHeightM),
+      ],
       const SizedBox(height: 12),
       Row(children: [
         Expanded(
@@ -92,6 +106,7 @@ class SizeSection extends StatelessWidget {
           dense: true,
           title: Text('$point ${fmtNum(e.diameterCm)} cm · LBDS ${fmtNum(e.lbdsCm2)} cm²'),
         ),
+      if (e.excluded) Text(l.wBelowMinDiameter, style: TextStyle(color: Theme.of(context).colorScheme.error)),
     ]);
   }
 }

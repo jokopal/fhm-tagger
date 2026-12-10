@@ -46,6 +46,72 @@ class LId extends L {
   String get periodName => 'Nama periode (mis. 2026-S2)';
 
   @override
+  String get methodTitle => 'Metode plot';
+
+  @override
+  String get methodFhm => 'FHM baku (klaster)';
+
+  @override
+  String get methodReklamasi => 'Penyesuaian reklamasi';
+
+  @override
+  String get cluster => 'Klaster';
+
+  @override
+  String get clusterCode => 'Kode klaster';
+
+  @override
+  String get block => 'Blok';
+
+  @override
+  String get blockCode => 'Kode blok';
+
+  @override
+  String get subplot => 'Subplot';
+
+  @override
+  String get plotUnit => 'Plot';
+
+  @override
+  String get unitCode => 'Kode plot';
+
+  @override
+  String get clusterScore => 'Skor klaster';
+
+  @override
+  String get blockScore => 'Skor blok';
+
+  @override
+  String get needTwoUnits =>
+      'Skor relatif butuh minimal 2 unit pembanding; dengan 1 unit semua skor 10.';
+
+  @override
+  String get minDiameter => 'Diameter minimum (cm)';
+
+  @override
+  String get plotRadius => 'Jari-jari plot (m)';
+
+  @override
+  String get measurePoint => 'Titik ukur diameter';
+
+  @override
+  String get pointAuto => 'Otomatis';
+
+  @override
+  String get pointDbh => '1,3 m';
+
+  @override
+  String get pointDrc => 'Pangkal';
+
+  @override
+  String get measureHeight => 'Tinggi ukur (m)';
+
+  @override
+  String outsideRadius(String r) {
+    return 'Jarak melebihi jari-jari plot ($r m)';
+  }
+
+  @override
   String get plots => 'Plot';
 
   @override
