@@ -1,4 +1,4 @@
-import 'dart:math';
+import '../core/geo.dart';
 
 import 'package:drift/drift.dart' show BooleanExpressionOperators, OrderingTerm;
 
@@ -79,17 +79,6 @@ class ReportData {
   final List<PuRow> pus;
   final List<TrendRow> trend;
   const ReportData(this.meta, this.projectName, this.periodName, this.plots, this.trees, this.pus, this.trend);
-}
-
-const _earthR = 6371008.8;
-
-/// Titik pada jarak [distM] dan azimut [azimuthDeg] dari (lat, lon), bumi bola.
-(double, double) offsetPosition(double lat, double lon, double distM, double azimuthDeg) {
-  const rad = pi / 180;
-  final d = distM / _earthR, th = azimuthDeg * rad, p1 = lat * rad, l1 = lon * rad;
-  final p2 = asin(sin(p1) * cos(d) + cos(p1) * sin(d) * cos(th));
-  final l2 = l1 + atan2(sin(th) * sin(d) * cos(p1), cos(d) - sin(p1) * sin(p2));
-  return (p2 / rad, l2 / rad);
 }
 
 Future<ReportData> buildReport(Repo repo, String periodId) async {

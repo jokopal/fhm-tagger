@@ -80,7 +80,11 @@ TreeEval evaluateMeasurement(
   if (m.heightM == null) missing.add('heightM');
   if (m.crownBaseM == null) missing.add('crownBaseM');
   if (stems.isEmpty) missing.add('stems');
-  final point = m.heightM == null ? null : guard(() => measurePointForHeight(m.heightM!));
+  final point = (!s.isFhm && m.measurePoint != null)
+      ? MeasurePoint.values.byName(m.measurePoint!)
+      : m.heightM == null
+          ? null
+          : guard(() => measurePointForHeight(m.heightM!));
   final diameter = stems.isEmpty
       ? null
       : guard(() {

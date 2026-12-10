@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../core/damage.dart' as core;
+import '../core/geo.dart';
 import '../core/plot_scoring.dart';
 import '../core/pu_summary.dart';
 import 'evaluate.dart';
@@ -64,6 +65,24 @@ class Repo {
     final id = _id();
     await db.into(db.plots).insert(PlotsCompanion.insert(id: id, periodId: periodId, code: code));
     return id;
+  }
+
+  /// Metode FHM: klaster berisi Subplot 1–4; posisi 2–4 dihitung dari pusat Subplot 1.
+  Future<String> createCluster(String periodId, String code, {double? lat, double? lon, double? accuracyM}) => db.transaction(() async {
+        final plot = await createPlot(periodId, code);
+        final centers = (lat == null || lon == null) ? null : subplotCenters(lat, lon);
+        for (var i = 0; i < 4; i++) {
+          await createPu(plot, '${i + 1}', lat: centers?[i].$1, lon: centers?[i].$2, accuracyM: i == 0 ? accuracyM : null);
+        }
+        return plot;
+      });
+
+  /// Dipanggil saat aplikasi mulai: menyelesaikan pembaruan data setelah naik versi database.
+  Future<void> upgradeData() async {
+    await db.customSelect('SELECT 1').get(); // buka database (menjalankan migrasi)
+    if (!db.needsRebaseline) return;
+    await rebuildBaselines();
+    db.needsRebaseline = false;
   }
 
   Future<String> createPu(String plotId, String code, {double? lat, double? lon, double? accuracyM}) async {

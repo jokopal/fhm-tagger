@@ -53,6 +53,12 @@ class _FhmAppState extends State<FhmApp> {
   late final repo = Repo(widget.db, observer: () => widget.profile.value ?? '');
 
   @override
+  void initState() {
+    super.initState();
+    repo.upgradeData();
+  }
+
+  @override
   Widget build(BuildContext context) => AppScope(
         db: widget.db,
         repo: repo,

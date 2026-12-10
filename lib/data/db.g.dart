@@ -1751,6 +1751,46 @@ class $PlotsTable extends Plots with TableInfo<$PlotsTable, Plot> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _boundaryJsonMeta = const VerificationMeta(
+    'boundaryJson',
+  );
+  @override
+  late final GeneratedColumn<String> boundaryJson = GeneratedColumn<String>(
+    'boundary_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gridAMeta = const VerificationMeta('gridA');
+  @override
+  late final GeneratedColumn<double> gridA = GeneratedColumn<double>(
+    'grid_a',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gridBMeta = const VerificationMeta('gridB');
+  @override
+  late final GeneratedColumn<double> gridB = GeneratedColumn<double>(
+    'grid_b',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gridAzimuthMeta = const VerificationMeta(
+    'gridAzimuth',
+  );
+  @override
+  late final GeneratedColumn<double> gridAzimuth = GeneratedColumn<double>(
+    'grid_azimuth',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1763,6 +1803,10 @@ class $PlotsTable extends Plots with TableInfo<$PlotsTable, Plot> {
     refLon,
     slopeDeg,
     note,
+    boundaryJson,
+    gridA,
+    gridB,
+    gridAzimuth,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1845,6 +1889,36 @@ class $PlotsTable extends Plots with TableInfo<$PlotsTable, Plot> {
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('boundary_json')) {
+      context.handle(
+        _boundaryJsonMeta,
+        boundaryJson.isAcceptableOrUnknown(
+          data['boundary_json']!,
+          _boundaryJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('grid_a')) {
+      context.handle(
+        _gridAMeta,
+        gridA.isAcceptableOrUnknown(data['grid_a']!, _gridAMeta),
+      );
+    }
+    if (data.containsKey('grid_b')) {
+      context.handle(
+        _gridBMeta,
+        gridB.isAcceptableOrUnknown(data['grid_b']!, _gridBMeta),
+      );
+    }
+    if (data.containsKey('grid_azimuth')) {
+      context.handle(
+        _gridAzimuthMeta,
+        gridAzimuth.isAcceptableOrUnknown(
+          data['grid_azimuth']!,
+          _gridAzimuthMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1894,6 +1968,22 @@ class $PlotsTable extends Plots with TableInfo<$PlotsTable, Plot> {
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      boundaryJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}boundary_json'],
+      ),
+      gridA: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}grid_a'],
+      ),
+      gridB: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}grid_b'],
+      ),
+      gridAzimuth: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}grid_azimuth'],
+      ),
     );
   }
 
@@ -1914,6 +2004,12 @@ class Plot extends DataClass implements Insertable<Plot> {
   final double? refLon;
   final double? slopeDeg;
   final String? note;
+
+  /// Metode reklamasi: batas blok ([[lat,lon],…]) dan parameter transek.
+  final String? boundaryJson;
+  final double? gridA;
+  final double? gridB;
+  final double? gridAzimuth;
   const Plot({
     required this.id,
     required this.periodId,
@@ -1925,6 +2021,10 @@ class Plot extends DataClass implements Insertable<Plot> {
     this.refLon,
     this.slopeDeg,
     this.note,
+    this.boundaryJson,
+    this.gridA,
+    this.gridB,
+    this.gridAzimuth,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1953,6 +2053,18 @@ class Plot extends DataClass implements Insertable<Plot> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || boundaryJson != null) {
+      map['boundary_json'] = Variable<String>(boundaryJson);
+    }
+    if (!nullToAbsent || gridA != null) {
+      map['grid_a'] = Variable<double>(gridA);
+    }
+    if (!nullToAbsent || gridB != null) {
+      map['grid_b'] = Variable<double>(gridB);
+    }
+    if (!nullToAbsent || gridAzimuth != null) {
+      map['grid_azimuth'] = Variable<double>(gridAzimuth);
+    }
     return map;
   }
 
@@ -1980,6 +2092,18 @@ class Plot extends DataClass implements Insertable<Plot> {
           ? const Value.absent()
           : Value(slopeDeg),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      boundaryJson: boundaryJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(boundaryJson),
+      gridA: gridA == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gridA),
+      gridB: gridB == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gridB),
+      gridAzimuth: gridAzimuth == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gridAzimuth),
     );
   }
 
@@ -1999,6 +2123,10 @@ class Plot extends DataClass implements Insertable<Plot> {
       refLon: serializer.fromJson<double?>(json['refLon']),
       slopeDeg: serializer.fromJson<double?>(json['slopeDeg']),
       note: serializer.fromJson<String?>(json['note']),
+      boundaryJson: serializer.fromJson<String?>(json['boundaryJson']),
+      gridA: serializer.fromJson<double?>(json['gridA']),
+      gridB: serializer.fromJson<double?>(json['gridB']),
+      gridAzimuth: serializer.fromJson<double?>(json['gridAzimuth']),
     );
   }
   @override
@@ -2015,6 +2143,10 @@ class Plot extends DataClass implements Insertable<Plot> {
       'refLon': serializer.toJson<double?>(refLon),
       'slopeDeg': serializer.toJson<double?>(slopeDeg),
       'note': serializer.toJson<String?>(note),
+      'boundaryJson': serializer.toJson<String?>(boundaryJson),
+      'gridA': serializer.toJson<double?>(gridA),
+      'gridB': serializer.toJson<double?>(gridB),
+      'gridAzimuth': serializer.toJson<double?>(gridAzimuth),
     };
   }
 
@@ -2029,6 +2161,10 @@ class Plot extends DataClass implements Insertable<Plot> {
     Value<double?> refLon = const Value.absent(),
     Value<double?> slopeDeg = const Value.absent(),
     Value<String?> note = const Value.absent(),
+    Value<String?> boundaryJson = const Value.absent(),
+    Value<double?> gridA = const Value.absent(),
+    Value<double?> gridB = const Value.absent(),
+    Value<double?> gridAzimuth = const Value.absent(),
   }) => Plot(
     id: id ?? this.id,
     periodId: periodId ?? this.periodId,
@@ -2042,6 +2178,10 @@ class Plot extends DataClass implements Insertable<Plot> {
     refLon: refLon.present ? refLon.value : this.refLon,
     slopeDeg: slopeDeg.present ? slopeDeg.value : this.slopeDeg,
     note: note.present ? note.value : this.note,
+    boundaryJson: boundaryJson.present ? boundaryJson.value : this.boundaryJson,
+    gridA: gridA.present ? gridA.value : this.gridA,
+    gridB: gridB.present ? gridB.value : this.gridB,
+    gridAzimuth: gridAzimuth.present ? gridAzimuth.value : this.gridAzimuth,
   );
   Plot copyWithCompanion(PlotsCompanion data) {
     return Plot(
@@ -2059,6 +2199,14 @@ class Plot extends DataClass implements Insertable<Plot> {
       refLon: data.refLon.present ? data.refLon.value : this.refLon,
       slopeDeg: data.slopeDeg.present ? data.slopeDeg.value : this.slopeDeg,
       note: data.note.present ? data.note.value : this.note,
+      boundaryJson: data.boundaryJson.present
+          ? data.boundaryJson.value
+          : this.boundaryJson,
+      gridA: data.gridA.present ? data.gridA.value : this.gridA,
+      gridB: data.gridB.present ? data.gridB.value : this.gridB,
+      gridAzimuth: data.gridAzimuth.present
+          ? data.gridAzimuth.value
+          : this.gridAzimuth,
     );
   }
 
@@ -2074,7 +2222,11 @@ class Plot extends DataClass implements Insertable<Plot> {
           ..write('refLat: $refLat, ')
           ..write('refLon: $refLon, ')
           ..write('slopeDeg: $slopeDeg, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('boundaryJson: $boundaryJson, ')
+          ..write('gridA: $gridA, ')
+          ..write('gridB: $gridB, ')
+          ..write('gridAzimuth: $gridAzimuth')
           ..write(')'))
         .toString();
   }
@@ -2091,6 +2243,10 @@ class Plot extends DataClass implements Insertable<Plot> {
     refLon,
     slopeDeg,
     note,
+    boundaryJson,
+    gridA,
+    gridB,
+    gridAzimuth,
   );
   @override
   bool operator ==(Object other) =>
@@ -2105,7 +2261,11 @@ class Plot extends DataClass implements Insertable<Plot> {
           other.refLat == this.refLat &&
           other.refLon == this.refLon &&
           other.slopeDeg == this.slopeDeg &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.boundaryJson == this.boundaryJson &&
+          other.gridA == this.gridA &&
+          other.gridB == this.gridB &&
+          other.gridAzimuth == this.gridAzimuth);
 }
 
 class PlotsCompanion extends UpdateCompanion<Plot> {
@@ -2119,6 +2279,10 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
   final Value<double?> refLon;
   final Value<double?> slopeDeg;
   final Value<String?> note;
+  final Value<String?> boundaryJson;
+  final Value<double?> gridA;
+  final Value<double?> gridB;
+  final Value<double?> gridAzimuth;
   final Value<int> rowid;
   const PlotsCompanion({
     this.id = const Value.absent(),
@@ -2131,6 +2295,10 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     this.refLon = const Value.absent(),
     this.slopeDeg = const Value.absent(),
     this.note = const Value.absent(),
+    this.boundaryJson = const Value.absent(),
+    this.gridA = const Value.absent(),
+    this.gridB = const Value.absent(),
+    this.gridAzimuth = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PlotsCompanion.insert({
@@ -2144,6 +2312,10 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     this.refLon = const Value.absent(),
     this.slopeDeg = const Value.absent(),
     this.note = const Value.absent(),
+    this.boundaryJson = const Value.absent(),
+    this.gridA = const Value.absent(),
+    this.gridB = const Value.absent(),
+    this.gridAzimuth = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        periodId = Value(periodId),
@@ -2159,6 +2331,10 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     Expression<double>? refLon,
     Expression<double>? slopeDeg,
     Expression<String>? note,
+    Expression<String>? boundaryJson,
+    Expression<double>? gridA,
+    Expression<double>? gridB,
+    Expression<double>? gridAzimuth,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2172,6 +2348,10 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
       if (refLon != null) 'ref_lon': refLon,
       if (slopeDeg != null) 'slope_deg': slopeDeg,
       if (note != null) 'note': note,
+      if (boundaryJson != null) 'boundary_json': boundaryJson,
+      if (gridA != null) 'grid_a': gridA,
+      if (gridB != null) 'grid_b': gridB,
+      if (gridAzimuth != null) 'grid_azimuth': gridAzimuth,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2187,6 +2367,10 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     Value<double?>? refLon,
     Value<double?>? slopeDeg,
     Value<String?>? note,
+    Value<String?>? boundaryJson,
+    Value<double?>? gridA,
+    Value<double?>? gridB,
+    Value<double?>? gridAzimuth,
     Value<int>? rowid,
   }) {
     return PlotsCompanion(
@@ -2200,6 +2384,10 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
       refLon: refLon ?? this.refLon,
       slopeDeg: slopeDeg ?? this.slopeDeg,
       note: note ?? this.note,
+      boundaryJson: boundaryJson ?? this.boundaryJson,
+      gridA: gridA ?? this.gridA,
+      gridB: gridB ?? this.gridB,
+      gridAzimuth: gridAzimuth ?? this.gridAzimuth,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2237,6 +2425,18 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (boundaryJson.present) {
+      map['boundary_json'] = Variable<String>(boundaryJson.value);
+    }
+    if (gridA.present) {
+      map['grid_a'] = Variable<double>(gridA.value);
+    }
+    if (gridB.present) {
+      map['grid_b'] = Variable<double>(gridB.value);
+    }
+    if (gridAzimuth.present) {
+      map['grid_azimuth'] = Variable<double>(gridAzimuth.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2256,6 +2456,10 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
           ..write('refLon: $refLon, ')
           ..write('slopeDeg: $slopeDeg, ')
           ..write('note: $note, ')
+          ..write('boundaryJson: $boundaryJson, ')
+          ..write('gridA: $gridA, ')
+          ..write('gridB: $gridB, ')
+          ..write('gridAzimuth: $gridAzimuth, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2371,6 +2575,32 @@ class $PusTable extends Pus with TableInfo<$PusTable, Pu> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _plannedMeta = const VerificationMeta(
+    'planned',
+  );
+  @override
+  late final GeneratedColumn<bool> planned = GeneratedColumn<bool>(
+    'planned',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("planned" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _skipReasonMeta = const VerificationMeta(
+    'skipReason',
+  );
+  @override
+  late final GeneratedColumn<String> skipReason = GeneratedColumn<String>(
+    'skip_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2383,6 +2613,8 @@ class $PusTable extends Pus with TableInfo<$PusTable, Pu> {
     startedAt,
     observer,
     finished,
+    planned,
+    skipReason,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2463,6 +2695,18 @@ class $PusTable extends Pus with TableInfo<$PusTable, Pu> {
         finished.isAcceptableOrUnknown(data['finished']!, _finishedMeta),
       );
     }
+    if (data.containsKey('planned')) {
+      context.handle(
+        _plannedMeta,
+        planned.isAcceptableOrUnknown(data['planned']!, _plannedMeta),
+      );
+    }
+    if (data.containsKey('skip_reason')) {
+      context.handle(
+        _skipReasonMeta,
+        skipReason.isAcceptableOrUnknown(data['skip_reason']!, _skipReasonMeta),
+      );
+    }
     return context;
   }
 
@@ -2512,6 +2756,14 @@ class $PusTable extends Pus with TableInfo<$PusTable, Pu> {
         DriftSqlType.bool,
         data['${effectivePrefix}finished'],
       )!,
+      planned: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}planned'],
+      )!,
+      skipReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skip_reason'],
+      ),
     );
   }
 
@@ -2532,6 +2784,12 @@ class Pu extends DataClass implements Insertable<Pu> {
   final DateTime startedAt;
   final String observer;
   final bool finished;
+
+  /// Titik rencana dari transek yang belum diambil GPS-nya.
+  final bool planned;
+
+  /// Alasan titik non-plot (jalan, kolam, tebing); bila terisi, plot tidak dihitung.
+  final String? skipReason;
   const Pu({
     required this.id,
     required this.plotId,
@@ -2543,6 +2801,8 @@ class Pu extends DataClass implements Insertable<Pu> {
     required this.startedAt,
     required this.observer,
     required this.finished,
+    required this.planned,
+    this.skipReason,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2565,6 +2825,10 @@ class Pu extends DataClass implements Insertable<Pu> {
     map['started_at'] = Variable<DateTime>(startedAt);
     map['observer'] = Variable<String>(observer);
     map['finished'] = Variable<bool>(finished);
+    map['planned'] = Variable<bool>(planned);
+    if (!nullToAbsent || skipReason != null) {
+      map['skip_reason'] = Variable<String>(skipReason);
+    }
     return map;
   }
 
@@ -2584,6 +2848,10 @@ class Pu extends DataClass implements Insertable<Pu> {
       startedAt: Value(startedAt),
       observer: Value(observer),
       finished: Value(finished),
+      planned: Value(planned),
+      skipReason: skipReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(skipReason),
     );
   }
 
@@ -2603,6 +2871,8 @@ class Pu extends DataClass implements Insertable<Pu> {
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
       observer: serializer.fromJson<String>(json['observer']),
       finished: serializer.fromJson<bool>(json['finished']),
+      planned: serializer.fromJson<bool>(json['planned']),
+      skipReason: serializer.fromJson<String?>(json['skipReason']),
     );
   }
   @override
@@ -2619,6 +2889,8 @@ class Pu extends DataClass implements Insertable<Pu> {
       'startedAt': serializer.toJson<DateTime>(startedAt),
       'observer': serializer.toJson<String>(observer),
       'finished': serializer.toJson<bool>(finished),
+      'planned': serializer.toJson<bool>(planned),
+      'skipReason': serializer.toJson<String?>(skipReason),
     };
   }
 
@@ -2633,6 +2905,8 @@ class Pu extends DataClass implements Insertable<Pu> {
     DateTime? startedAt,
     String? observer,
     bool? finished,
+    bool? planned,
+    Value<String?> skipReason = const Value.absent(),
   }) => Pu(
     id: id ?? this.id,
     plotId: plotId ?? this.plotId,
@@ -2644,6 +2918,8 @@ class Pu extends DataClass implements Insertable<Pu> {
     startedAt: startedAt ?? this.startedAt,
     observer: observer ?? this.observer,
     finished: finished ?? this.finished,
+    planned: planned ?? this.planned,
+    skipReason: skipReason.present ? skipReason.value : this.skipReason,
   );
   Pu copyWithCompanion(PusCompanion data) {
     return Pu(
@@ -2657,6 +2933,10 @@ class Pu extends DataClass implements Insertable<Pu> {
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
       observer: data.observer.present ? data.observer.value : this.observer,
       finished: data.finished.present ? data.finished.value : this.finished,
+      planned: data.planned.present ? data.planned.value : this.planned,
+      skipReason: data.skipReason.present
+          ? data.skipReason.value
+          : this.skipReason,
     );
   }
 
@@ -2672,7 +2952,9 @@ class Pu extends DataClass implements Insertable<Pu> {
           ..write('slopeDeg: $slopeDeg, ')
           ..write('startedAt: $startedAt, ')
           ..write('observer: $observer, ')
-          ..write('finished: $finished')
+          ..write('finished: $finished, ')
+          ..write('planned: $planned, ')
+          ..write('skipReason: $skipReason')
           ..write(')'))
         .toString();
   }
@@ -2689,6 +2971,8 @@ class Pu extends DataClass implements Insertable<Pu> {
     startedAt,
     observer,
     finished,
+    planned,
+    skipReason,
   );
   @override
   bool operator ==(Object other) =>
@@ -2703,7 +2987,9 @@ class Pu extends DataClass implements Insertable<Pu> {
           other.slopeDeg == this.slopeDeg &&
           other.startedAt == this.startedAt &&
           other.observer == this.observer &&
-          other.finished == this.finished);
+          other.finished == this.finished &&
+          other.planned == this.planned &&
+          other.skipReason == this.skipReason);
 }
 
 class PusCompanion extends UpdateCompanion<Pu> {
@@ -2717,6 +3003,8 @@ class PusCompanion extends UpdateCompanion<Pu> {
   final Value<DateTime> startedAt;
   final Value<String> observer;
   final Value<bool> finished;
+  final Value<bool> planned;
+  final Value<String?> skipReason;
   final Value<int> rowid;
   const PusCompanion({
     this.id = const Value.absent(),
@@ -2729,6 +3017,8 @@ class PusCompanion extends UpdateCompanion<Pu> {
     this.startedAt = const Value.absent(),
     this.observer = const Value.absent(),
     this.finished = const Value.absent(),
+    this.planned = const Value.absent(),
+    this.skipReason = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PusCompanion.insert({
@@ -2742,6 +3032,8 @@ class PusCompanion extends UpdateCompanion<Pu> {
     required DateTime startedAt,
     required String observer,
     this.finished = const Value.absent(),
+    this.planned = const Value.absent(),
+    this.skipReason = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        plotId = Value(plotId),
@@ -2759,6 +3051,8 @@ class PusCompanion extends UpdateCompanion<Pu> {
     Expression<DateTime>? startedAt,
     Expression<String>? observer,
     Expression<bool>? finished,
+    Expression<bool>? planned,
+    Expression<String>? skipReason,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2772,6 +3066,8 @@ class PusCompanion extends UpdateCompanion<Pu> {
       if (startedAt != null) 'started_at': startedAt,
       if (observer != null) 'observer': observer,
       if (finished != null) 'finished': finished,
+      if (planned != null) 'planned': planned,
+      if (skipReason != null) 'skip_reason': skipReason,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2787,6 +3083,8 @@ class PusCompanion extends UpdateCompanion<Pu> {
     Value<DateTime>? startedAt,
     Value<String>? observer,
     Value<bool>? finished,
+    Value<bool>? planned,
+    Value<String?>? skipReason,
     Value<int>? rowid,
   }) {
     return PusCompanion(
@@ -2800,6 +3098,8 @@ class PusCompanion extends UpdateCompanion<Pu> {
       startedAt: startedAt ?? this.startedAt,
       observer: observer ?? this.observer,
       finished: finished ?? this.finished,
+      planned: planned ?? this.planned,
+      skipReason: skipReason ?? this.skipReason,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2837,6 +3137,12 @@ class PusCompanion extends UpdateCompanion<Pu> {
     if (finished.present) {
       map['finished'] = Variable<bool>(finished.value);
     }
+    if (planned.present) {
+      map['planned'] = Variable<bool>(planned.value);
+    }
+    if (skipReason.present) {
+      map['skip_reason'] = Variable<String>(skipReason.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2856,6 +3162,8 @@ class PusCompanion extends UpdateCompanion<Pu> {
           ..write('startedAt: $startedAt, ')
           ..write('observer: $observer, ')
           ..write('finished: $finished, ')
+          ..write('planned: $planned, ')
+          ..write('skipReason: $skipReason, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3306,6 +3614,28 @@ class $MeasurementsTable extends Measurements
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _measurePointMeta = const VerificationMeta(
+    'measurePoint',
+  );
+  @override
+  late final GeneratedColumn<String> measurePoint = GeneratedColumn<String>(
+    'measure_point',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _measureHeightMMeta = const VerificationMeta(
+    'measureHeightM',
+  );
+  @override
+  late final GeneratedColumn<double> measureHeightM = GeneratedColumn<double>(
+    'measure_height_m',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _luxOutsideMeta = const VerificationMeta(
     'luxOutside',
   );
@@ -3506,6 +3836,8 @@ class $MeasurementsTable extends Measurements
     crownBaseM,
     heightMethod,
     diameterMode,
+    measurePoint,
+    measureHeightM,
     luxOutside,
     luxUnder,
     luxOutsideAt,
@@ -3632,6 +3964,24 @@ class $MeasurementsTable extends Measurements
       );
     } else if (isInserting) {
       context.missing(_diameterModeMeta);
+    }
+    if (data.containsKey('measure_point')) {
+      context.handle(
+        _measurePointMeta,
+        measurePoint.isAcceptableOrUnknown(
+          data['measure_point']!,
+          _measurePointMeta,
+        ),
+      );
+    }
+    if (data.containsKey('measure_height_m')) {
+      context.handle(
+        _measureHeightMMeta,
+        measureHeightM.isAcceptableOrUnknown(
+          data['measure_height_m']!,
+          _measureHeightMMeta,
+        ),
+      );
     }
     if (data.containsKey('lux_outside')) {
       context.handle(
@@ -3800,6 +4150,14 @@ class $MeasurementsTable extends Measurements
         DriftSqlType.string,
         data['${effectivePrefix}diameter_mode'],
       )!,
+      measurePoint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}measure_point'],
+      ),
+      measureHeightM: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}measure_height_m'],
+      ),
       luxOutside: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}lux_outside'],
@@ -3891,6 +4249,10 @@ class Measurement extends DataClass implements Insertable<Measurement> {
   final double? crownBaseM;
   final String? heightMethod;
   final String diameterMode;
+
+  /// 'dbh' / 'drc' pilihan pengamat (reklamasi); null = otomatis dari tinggi.
+  final String? measurePoint;
+  final double? measureHeightM;
   final double? luxOutside;
   final double? luxUnder;
   final DateTime? luxOutsideAt;
@@ -3922,6 +4284,8 @@ class Measurement extends DataClass implements Insertable<Measurement> {
     this.crownBaseM,
     this.heightMethod,
     required this.diameterMode,
+    this.measurePoint,
+    this.measureHeightM,
     this.luxOutside,
     this.luxUnder,
     this.luxOutsideAt,
@@ -3972,6 +4336,12 @@ class Measurement extends DataClass implements Insertable<Measurement> {
       map['height_method'] = Variable<String>(heightMethod);
     }
     map['diameter_mode'] = Variable<String>(diameterMode);
+    if (!nullToAbsent || measurePoint != null) {
+      map['measure_point'] = Variable<String>(measurePoint);
+    }
+    if (!nullToAbsent || measureHeightM != null) {
+      map['measure_height_m'] = Variable<double>(measureHeightM);
+    }
     if (!nullToAbsent || luxOutside != null) {
       map['lux_outside'] = Variable<double>(luxOutside);
     }
@@ -4049,6 +4419,12 @@ class Measurement extends DataClass implements Insertable<Measurement> {
           ? const Value.absent()
           : Value(heightMethod),
       diameterMode: Value(diameterMode),
+      measurePoint: measurePoint == null && nullToAbsent
+          ? const Value.absent()
+          : Value(measurePoint),
+      measureHeightM: measureHeightM == null && nullToAbsent
+          ? const Value.absent()
+          : Value(measureHeightM),
       luxOutside: luxOutside == null && nullToAbsent
           ? const Value.absent()
           : Value(luxOutside),
@@ -4104,6 +4480,8 @@ class Measurement extends DataClass implements Insertable<Measurement> {
       crownBaseM: serializer.fromJson<double?>(json['crownBaseM']),
       heightMethod: serializer.fromJson<String?>(json['heightMethod']),
       diameterMode: serializer.fromJson<String>(json['diameterMode']),
+      measurePoint: serializer.fromJson<String?>(json['measurePoint']),
+      measureHeightM: serializer.fromJson<double?>(json['measureHeightM']),
       luxOutside: serializer.fromJson<double?>(json['luxOutside']),
       luxUnder: serializer.fromJson<double?>(json['luxUnder']),
       luxOutsideAt: serializer.fromJson<DateTime?>(json['luxOutsideAt']),
@@ -4140,6 +4518,8 @@ class Measurement extends DataClass implements Insertable<Measurement> {
       'crownBaseM': serializer.toJson<double?>(crownBaseM),
       'heightMethod': serializer.toJson<String?>(heightMethod),
       'diameterMode': serializer.toJson<String>(diameterMode),
+      'measurePoint': serializer.toJson<String?>(measurePoint),
+      'measureHeightM': serializer.toJson<double?>(measureHeightM),
       'luxOutside': serializer.toJson<double?>(luxOutside),
       'luxUnder': serializer.toJson<double?>(luxUnder),
       'luxOutsideAt': serializer.toJson<DateTime?>(luxOutsideAt),
@@ -4174,6 +4554,8 @@ class Measurement extends DataClass implements Insertable<Measurement> {
     Value<double?> crownBaseM = const Value.absent(),
     Value<String?> heightMethod = const Value.absent(),
     String? diameterMode,
+    Value<String?> measurePoint = const Value.absent(),
+    Value<double?> measureHeightM = const Value.absent(),
     Value<double?> luxOutside = const Value.absent(),
     Value<double?> luxUnder = const Value.absent(),
     Value<DateTime?> luxOutsideAt = const Value.absent(),
@@ -4205,6 +4587,10 @@ class Measurement extends DataClass implements Insertable<Measurement> {
     crownBaseM: crownBaseM.present ? crownBaseM.value : this.crownBaseM,
     heightMethod: heightMethod.present ? heightMethod.value : this.heightMethod,
     diameterMode: diameterMode ?? this.diameterMode,
+    measurePoint: measurePoint.present ? measurePoint.value : this.measurePoint,
+    measureHeightM: measureHeightM.present
+        ? measureHeightM.value
+        : this.measureHeightM,
     luxOutside: luxOutside.present ? luxOutside.value : this.luxOutside,
     luxUnder: luxUnder.present ? luxUnder.value : this.luxUnder,
     luxOutsideAt: luxOutsideAt.present ? luxOutsideAt.value : this.luxOutsideAt,
@@ -4250,6 +4636,12 @@ class Measurement extends DataClass implements Insertable<Measurement> {
       diameterMode: data.diameterMode.present
           ? data.diameterMode.value
           : this.diameterMode,
+      measurePoint: data.measurePoint.present
+          ? data.measurePoint.value
+          : this.measurePoint,
+      measureHeightM: data.measureHeightM.present
+          ? data.measureHeightM.value
+          : this.measureHeightM,
       luxOutside: data.luxOutside.present
           ? data.luxOutside.value
           : this.luxOutside,
@@ -4296,6 +4688,8 @@ class Measurement extends DataClass implements Insertable<Measurement> {
           ..write('crownBaseM: $crownBaseM, ')
           ..write('heightMethod: $heightMethod, ')
           ..write('diameterMode: $diameterMode, ')
+          ..write('measurePoint: $measurePoint, ')
+          ..write('measureHeightM: $measureHeightM, ')
           ..write('luxOutside: $luxOutside, ')
           ..write('luxUnder: $luxUnder, ')
           ..write('luxOutsideAt: $luxOutsideAt, ')
@@ -4332,6 +4726,8 @@ class Measurement extends DataClass implements Insertable<Measurement> {
     crownBaseM,
     heightMethod,
     diameterMode,
+    measurePoint,
+    measureHeightM,
     luxOutside,
     luxUnder,
     luxOutsideAt,
@@ -4367,6 +4763,8 @@ class Measurement extends DataClass implements Insertable<Measurement> {
           other.crownBaseM == this.crownBaseM &&
           other.heightMethod == this.heightMethod &&
           other.diameterMode == this.diameterMode &&
+          other.measurePoint == this.measurePoint &&
+          other.measureHeightM == this.measureHeightM &&
           other.luxOutside == this.luxOutside &&
           other.luxUnder == this.luxUnder &&
           other.luxOutsideAt == this.luxOutsideAt &&
@@ -4400,6 +4798,8 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
   final Value<double?> crownBaseM;
   final Value<String?> heightMethod;
   final Value<String> diameterMode;
+  final Value<String?> measurePoint;
+  final Value<double?> measureHeightM;
   final Value<double?> luxOutside;
   final Value<double?> luxUnder;
   final Value<DateTime?> luxOutsideAt;
@@ -4432,6 +4832,8 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
     this.crownBaseM = const Value.absent(),
     this.heightMethod = const Value.absent(),
     this.diameterMode = const Value.absent(),
+    this.measurePoint = const Value.absent(),
+    this.measureHeightM = const Value.absent(),
     this.luxOutside = const Value.absent(),
     this.luxUnder = const Value.absent(),
     this.luxOutsideAt = const Value.absent(),
@@ -4465,6 +4867,8 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
     this.crownBaseM = const Value.absent(),
     this.heightMethod = const Value.absent(),
     required String diameterMode,
+    this.measurePoint = const Value.absent(),
+    this.measureHeightM = const Value.absent(),
     this.luxOutside = const Value.absent(),
     this.luxUnder = const Value.absent(),
     this.luxOutsideAt = const Value.absent(),
@@ -4504,6 +4908,8 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
     Expression<double>? crownBaseM,
     Expression<String>? heightMethod,
     Expression<String>? diameterMode,
+    Expression<String>? measurePoint,
+    Expression<double>? measureHeightM,
     Expression<double>? luxOutside,
     Expression<double>? luxUnder,
     Expression<DateTime>? luxOutsideAt,
@@ -4537,6 +4943,8 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
       if (crownBaseM != null) 'crown_base_m': crownBaseM,
       if (heightMethod != null) 'height_method': heightMethod,
       if (diameterMode != null) 'diameter_mode': diameterMode,
+      if (measurePoint != null) 'measure_point': measurePoint,
+      if (measureHeightM != null) 'measure_height_m': measureHeightM,
       if (luxOutside != null) 'lux_outside': luxOutside,
       if (luxUnder != null) 'lux_under': luxUnder,
       if (luxOutsideAt != null) 'lux_outside_at': luxOutsideAt,
@@ -4572,6 +4980,8 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
     Value<double?>? crownBaseM,
     Value<String?>? heightMethod,
     Value<String>? diameterMode,
+    Value<String?>? measurePoint,
+    Value<double?>? measureHeightM,
     Value<double?>? luxOutside,
     Value<double?>? luxUnder,
     Value<DateTime?>? luxOutsideAt,
@@ -4605,6 +5015,8 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
       crownBaseM: crownBaseM ?? this.crownBaseM,
       heightMethod: heightMethod ?? this.heightMethod,
       diameterMode: diameterMode ?? this.diameterMode,
+      measurePoint: measurePoint ?? this.measurePoint,
+      measureHeightM: measureHeightM ?? this.measureHeightM,
       luxOutside: luxOutside ?? this.luxOutside,
       luxUnder: luxUnder ?? this.luxUnder,
       luxOutsideAt: luxOutsideAt ?? this.luxOutsideAt,
@@ -4667,6 +5079,12 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
     }
     if (diameterMode.present) {
       map['diameter_mode'] = Variable<String>(diameterMode.value);
+    }
+    if (measurePoint.present) {
+      map['measure_point'] = Variable<String>(measurePoint.value);
+    }
+    if (measureHeightM.present) {
+      map['measure_height_m'] = Variable<double>(measureHeightM.value);
     }
     if (luxOutside.present) {
       map['lux_outside'] = Variable<double>(luxOutside.value);
@@ -4741,6 +5159,8 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
           ..write('crownBaseM: $crownBaseM, ')
           ..write('heightMethod: $heightMethod, ')
           ..write('diameterMode: $diameterMode, ')
+          ..write('measurePoint: $measurePoint, ')
+          ..write('measureHeightM: $measureHeightM, ')
           ..write('luxOutside: $luxOutside, ')
           ..write('luxUnder: $luxUnder, ')
           ..write('luxOutsideAt: $luxOutsideAt, ')
@@ -7388,6 +7808,10 @@ typedef $$PlotsTableCreateCompanionBuilder = PlotsCompanion Function({
   Value<double?> refLon,
   Value<double?> slopeDeg,
   Value<String?> note,
+  Value<String?> boundaryJson,
+  Value<double?> gridA,
+  Value<double?> gridB,
+  Value<double?> gridAzimuth,
   Value<int> rowid,
 });
 typedef $$PlotsTableUpdateCompanionBuilder = PlotsCompanion Function({
@@ -7401,6 +7825,10 @@ typedef $$PlotsTableUpdateCompanionBuilder = PlotsCompanion Function({
   Value<double?> refLon,
   Value<double?> slopeDeg,
   Value<String?> note,
+  Value<String?> boundaryJson,
+  Value<double?> gridA,
+  Value<double?> gridB,
+  Value<double?> gridAzimuth,
   Value<int> rowid,
 });
 
@@ -7459,6 +7887,26 @@ class $$PlotsTableFilterComposer extends Composer<_$AppDb, $PlotsTable> {
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get boundaryJson => $composableBuilder(
+    column: $table.boundaryJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get gridA => $composableBuilder(
+    column: $table.gridA,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get gridB => $composableBuilder(
+    column: $table.gridB,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get gridAzimuth => $composableBuilder(
+    column: $table.gridAzimuth,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7520,6 +7968,26 @@ class $$PlotsTableOrderingComposer extends Composer<_$AppDb, $PlotsTable> {
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get boundaryJson => $composableBuilder(
+    column: $table.boundaryJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get gridA => $composableBuilder(
+    column: $table.gridA,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get gridB => $composableBuilder(
+    column: $table.gridB,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get gridAzimuth => $composableBuilder(
+    column: $table.gridAzimuth,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PlotsTableAnnotationComposer extends Composer<_$AppDb, $PlotsTable> {
@@ -7563,6 +8031,22 @@ class $$PlotsTableAnnotationComposer extends Composer<_$AppDb, $PlotsTable> {
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get boundaryJson => $composableBuilder(
+    column: $table.boundaryJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get gridA =>
+      $composableBuilder(column: $table.gridA, builder: (column) => column);
+
+  GeneratedColumn<double> get gridB =>
+      $composableBuilder(column: $table.gridB, builder: (column) => column);
+
+  GeneratedColumn<double> get gridAzimuth => $composableBuilder(
+    column: $table.gridAzimuth,
+    builder: (column) => column,
+  );
 }
 
 class $$PlotsTableTableManager
@@ -7603,6 +8087,10 @@ class $$PlotsTableTableManager
                 Value<double?> refLon = const Value.absent(),
                 Value<double?> slopeDeg = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> boundaryJson = const Value.absent(),
+                Value<double?> gridA = const Value.absent(),
+                Value<double?> gridB = const Value.absent(),
+                Value<double?> gridAzimuth = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlotsCompanion(
                 id: id,
@@ -7615,6 +8103,10 @@ class $$PlotsTableTableManager
                 refLon: refLon,
                 slopeDeg: slopeDeg,
                 note: note,
+                boundaryJson: boundaryJson,
+                gridA: gridA,
+                gridB: gridB,
+                gridAzimuth: gridAzimuth,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7629,6 +8121,10 @@ class $$PlotsTableTableManager
                 Value<double?> refLon = const Value.absent(),
                 Value<double?> slopeDeg = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> boundaryJson = const Value.absent(),
+                Value<double?> gridA = const Value.absent(),
+                Value<double?> gridB = const Value.absent(),
+                Value<double?> gridAzimuth = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlotsCompanion.insert(
                 id: id,
@@ -7641,6 +8137,10 @@ class $$PlotsTableTableManager
                 refLon: refLon,
                 slopeDeg: slopeDeg,
                 note: note,
+                boundaryJson: boundaryJson,
+                gridA: gridA,
+                gridB: gridB,
+                gridAzimuth: gridAzimuth,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -7681,6 +8181,8 @@ typedef $$PusTableCreateCompanionBuilder = PusCompanion Function({
   required DateTime startedAt,
   required String observer,
   Value<bool> finished,
+  Value<bool> planned,
+  Value<String?> skipReason,
   Value<int> rowid,
 });
 typedef $$PusTableUpdateCompanionBuilder = PusCompanion Function({
@@ -7694,6 +8196,8 @@ typedef $$PusTableUpdateCompanionBuilder = PusCompanion Function({
   Value<DateTime> startedAt,
   Value<String> observer,
   Value<bool> finished,
+  Value<bool> planned,
+  Value<String?> skipReason,
   Value<int> rowid,
 });
 
@@ -7752,6 +8256,16 @@ class $$PusTableFilterComposer extends Composer<_$AppDb, $PusTable> {
 
   ColumnFilters<bool> get finished => $composableBuilder(
     column: $table.finished,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get planned => $composableBuilder(
+    column: $table.planned,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get skipReason => $composableBuilder(
+    column: $table.skipReason,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7813,6 +8327,16 @@ class $$PusTableOrderingComposer extends Composer<_$AppDb, $PusTable> {
     column: $table.finished,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get planned => $composableBuilder(
+    column: $table.planned,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get skipReason => $composableBuilder(
+    column: $table.skipReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PusTableAnnotationComposer extends Composer<_$AppDb, $PusTable> {
@@ -7852,6 +8376,14 @@ class $$PusTableAnnotationComposer extends Composer<_$AppDb, $PusTable> {
 
   GeneratedColumn<bool> get finished =>
       $composableBuilder(column: $table.finished, builder: (column) => column);
+
+  GeneratedColumn<bool> get planned =>
+      $composableBuilder(column: $table.planned, builder: (column) => column);
+
+  GeneratedColumn<String> get skipReason => $composableBuilder(
+    column: $table.skipReason,
+    builder: (column) => column,
+  );
 }
 
 class $$PusTableTableManager
@@ -7892,6 +8424,8 @@ class $$PusTableTableManager
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<String> observer = const Value.absent(),
                 Value<bool> finished = const Value.absent(),
+                Value<bool> planned = const Value.absent(),
+                Value<String?> skipReason = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PusCompanion(
                 id: id,
@@ -7904,6 +8438,8 @@ class $$PusTableTableManager
                 startedAt: startedAt,
                 observer: observer,
                 finished: finished,
+                planned: planned,
+                skipReason: skipReason,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7918,6 +8454,8 @@ class $$PusTableTableManager
                 required DateTime startedAt,
                 required String observer,
                 Value<bool> finished = const Value.absent(),
+                Value<bool> planned = const Value.absent(),
+                Value<String?> skipReason = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PusCompanion.insert(
                 id: id,
@@ -7930,6 +8468,8 @@ class $$PusTableTableManager
                 startedAt: startedAt,
                 observer: observer,
                 finished: finished,
+                planned: planned,
+                skipReason: skipReason,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8158,6 +8698,8 @@ typedef $$MeasurementsTableCreateCompanionBuilder =
       Value<double?> crownBaseM,
       Value<String?> heightMethod,
       required String diameterMode,
+      Value<String?> measurePoint,
+      Value<double?> measureHeightM,
       Value<double?> luxOutside,
       Value<double?> luxUnder,
       Value<DateTime?> luxOutsideAt,
@@ -8192,6 +8734,8 @@ typedef $$MeasurementsTableUpdateCompanionBuilder =
       Value<double?> crownBaseM,
       Value<String?> heightMethod,
       Value<String> diameterMode,
+      Value<String?> measurePoint,
+      Value<double?> measureHeightM,
       Value<double?> luxOutside,
       Value<double?> luxUnder,
       Value<DateTime?> luxOutsideAt,
@@ -8283,6 +8827,16 @@ class $$MeasurementsTableFilterComposer
 
   ColumnFilters<String> get diameterMode => $composableBuilder(
     column: $table.diameterMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get measurePoint => $composableBuilder(
+    column: $table.measurePoint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get measureHeightM => $composableBuilder(
+    column: $table.measureHeightM,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8446,6 +9000,16 @@ class $$MeasurementsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get measurePoint => $composableBuilder(
+    column: $table.measurePoint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get measureHeightM => $composableBuilder(
+    column: $table.measureHeightM,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get luxOutside => $composableBuilder(
     column: $table.luxOutside,
     builder: (column) => ColumnOrderings(column),
@@ -8592,6 +9156,16 @@ class $$MeasurementsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get measurePoint => $composableBuilder(
+    column: $table.measurePoint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get measureHeightM => $composableBuilder(
+    column: $table.measureHeightM,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<double> get luxOutside => $composableBuilder(
     column: $table.luxOutside,
     builder: (column) => column,
@@ -8698,6 +9272,8 @@ class $$MeasurementsTableTableManager
                 Value<double?> crownBaseM = const Value.absent(),
                 Value<String?> heightMethod = const Value.absent(),
                 Value<String> diameterMode = const Value.absent(),
+                Value<String?> measurePoint = const Value.absent(),
+                Value<double?> measureHeightM = const Value.absent(),
                 Value<double?> luxOutside = const Value.absent(),
                 Value<double?> luxUnder = const Value.absent(),
                 Value<DateTime?> luxOutsideAt = const Value.absent(),
@@ -8730,6 +9306,8 @@ class $$MeasurementsTableTableManager
                 crownBaseM: crownBaseM,
                 heightMethod: heightMethod,
                 diameterMode: diameterMode,
+                measurePoint: measurePoint,
+                measureHeightM: measureHeightM,
                 luxOutside: luxOutside,
                 luxUnder: luxUnder,
                 luxOutsideAt: luxOutsideAt,
@@ -8764,6 +9342,8 @@ class $$MeasurementsTableTableManager
                 Value<double?> crownBaseM = const Value.absent(),
                 Value<String?> heightMethod = const Value.absent(),
                 required String diameterMode,
+                Value<String?> measurePoint = const Value.absent(),
+                Value<double?> measureHeightM = const Value.absent(),
                 Value<double?> luxOutside = const Value.absent(),
                 Value<double?> luxUnder = const Value.absent(),
                 Value<DateTime?> luxOutsideAt = const Value.absent(),
@@ -8796,6 +9376,8 @@ class $$MeasurementsTableTableManager
                 crownBaseM: crownBaseM,
                 heightMethod: heightMethod,
                 diameterMode: diameterMode,
+                measurePoint: measurePoint,
+                measureHeightM: measureHeightM,
                 luxOutside: luxOutside,
                 luxUnder: luxUnder,
                 luxOutsideAt: luxOutsideAt,

@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:fhm_tagger/core/damage.dart';
 import 'package:fhm_tagger/core/diameter.dart';
 import 'package:fhm_tagger/data/db.dart';
@@ -103,5 +104,11 @@ void main() {
     const d = ProjectSettings(crownMethod: 'densiometer');
     final m = meas(luxOut: null, luxUnder: null);
     expect(evaluateMeasurement(m, [stem(15)], [], types, d).missing, ['densioSpots']);
+  });
+
+  test('measure point chosen per tree only in reklamasi', () {
+    final m = meas().copyWith(measurePoint: const Value('drc'));
+    expect(evaluateMeasurement(m, [stem(15)], [], types, s).point, MeasurePoint.drc);
+    expect(evaluateMeasurement(m, [stem(15)], [], types, const ProjectSettings.fhm()).point, MeasurePoint.dbh);
   });
 }
