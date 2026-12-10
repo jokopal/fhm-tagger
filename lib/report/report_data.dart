@@ -92,11 +92,26 @@ Future<ReportData> buildReport(Repo repo, String periodId) async {
   final plotReports = <PlotReport>[];
   final trees = <TreeRow>[];
   final puRows = <PuRow>[];
+  final blocks = <(String, String)>[];
+  String num(double v) => (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1)).replaceAll('.', ',');
   for (final plot in plots) {
+    if (!settings.isFhm) {
+      final (n, area, intensity) = await repo.blockSampling(plot.id);
+      if (plot.gridA != null) blocks.add(('Blok ${plot.code} · jarak a × b (m)', '${num(plot.gridA!)} × ${num(plot.gridB!)}'));
+      if (area > 0) {
+        blocks.add(('Blok ${plot.code} · intensitas sampling', '${num(intensity)} % ($n plot, luas ${(area / 10000).toStringAsFixed(2)} ha)'));
+      }
+      for (final pu in await (db.select(db.pus)..where((p) => p.plotId.equals(plot.id) & p.skipReason.isNotNull())).get()) {
+        blocks.add(('Non-plot ${plot.code}/${pu.code}', pu.skipReason!));
+      }
+    }
     final rel = await repo.scorePlotOf(plot.id);
     final abs = await repo.hasBaseline(plot.id) ? await repo.scorePlotOf(plot.id, absolute: true) : null;
     plotReports.add(PlotReport(plot.code, rel, abs, await repo.isPlotFinal(plot.id)));
-    final pus = await (db.select(db.pus)..where((p) => p.plotId.equals(plot.id))..orderBy([(p) => OrderingTerm.asc(p.code)])).get();
+    final pus = await (db.select(db.pus)
+          ..where((p) => p.plotId.equals(plot.id) & p.skipReason.isNull() & p.planned.equals(false))
+          ..orderBy([(p) => OrderingTerm.asc(p.code)]))
+        .get();
     for (final pu in pus) {
       final evals = await repo.evaluatePu(pu.id);
       final counted = evals.where((e) => !e.$2.excluded).toList();
@@ -149,7 +164,10 @@ Future<ReportData> buildReport(Repo repo, String periodId) async {
       if (plot == null) continue;
       final rel = await repo.scorePlotOf(plot.id);
       final abs = await repo.hasBaseline(plot.id) ? await repo.scorePlotOf(plot.id, absolute: true) : null;
-      final pus = await (db.select(db.pus)..where((p) => p.plotId.equals(plot.id))..orderBy([(p) => OrderingTerm.asc(p.code)])).get();
+      final pus = await (db.select(db.pus)
+            ..where((p) => p.plotId.equals(plot.id) & p.skipReason.isNull() & p.planned.equals(false))
+            ..orderBy([(p) => OrderingTerm.asc(p.code)]))
+          .get();
       final fin = await repo.isPlotFinal(plot.id);
       var dead = 0, total = 0;
       final puTrend = <TrendRow>[];
@@ -167,5 +185,5 @@ Future<ReportData> buildReport(Repo repo, String periodId) async {
   }
 
   final types = await (db.select(db.damageTypes)..where((t) => t.projectId.equals(project.id))..orderBy([(t) => OrderingTerm.asc(t.code)])).get();
-  return ReportData(Metadata(settings, repo.now(), repo.observer(), types), project.name, period.name, plotReports, trees, puRows, trend);
+  return ReportData(Metadata(settings, repo.now(), repo.observer(), types, blocks), project.name, period.name, plotReports, trees, puRows, trend);
 }
