@@ -288,6 +288,126 @@ abstract class L {
   /// **'Jarak melebihi jari-jari plot ({r} m)'**
   String outsideRadius(String r);
 
+  /// No description provided for @blockSetup.
+  ///
+  /// In id, this message translates to:
+  /// **'Batas blok & titik plot'**
+  String get blockSetup;
+
+  /// No description provided for @importBoundary.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor KML/GeoJSON'**
+  String get importBoundary;
+
+  /// No description provided for @drawBoundary.
+  ///
+  /// In id, this message translates to:
+  /// **'Gambar di peta'**
+  String get drawBoundary;
+
+  /// No description provided for @drawHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk peta untuk menambah sudut batas blok (minimal 3).'**
+  String get drawHint;
+
+  /// No description provided for @undo.
+  ///
+  /// In id, this message translates to:
+  /// **'Urungkan'**
+  String get undo;
+
+  /// No description provided for @noBoundary.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada batas blok'**
+  String get noBoundary;
+
+  /// No description provided for @gridA.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak antar-transek a (m)'**
+  String get gridA;
+
+  /// No description provided for @gridB.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak antarplot b (m)'**
+  String get gridB;
+
+  /// No description provided for @gridAzimuth.
+  ///
+  /// In id, this message translates to:
+  /// **'Arah transek (°)'**
+  String get gridAzimuth;
+
+  /// No description provided for @gridPreview.
+  ///
+  /// In id, this message translates to:
+  /// **'{n} plot · luas blok {ha} ha · IS {pct}%'**
+  String gridPreview(int n, String ha, String pct);
+
+  /// No description provided for @lowIntensity.
+  ///
+  /// In id, this message translates to:
+  /// **'Intensitas sampling di bawah 10%: rapatkan jarak a atau b'**
+  String get lowIntensity;
+
+  /// No description provided for @createPlots.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat plot'**
+  String get createPlots;
+
+  /// No description provided for @plannedPoint.
+  ///
+  /// In id, this message translates to:
+  /// **'Titik rencana: ambil GPS setelah sampai di lokasi'**
+  String get plannedPoint;
+
+  /// No description provided for @startHere.
+  ///
+  /// In id, this message translates to:
+  /// **'Ambil GPS & mulai'**
+  String get startHere;
+
+  /// No description provided for @markSkipped.
+  ///
+  /// In id, this message translates to:
+  /// **'Tandai non-plot'**
+  String get markSkipped;
+
+  /// No description provided for @unskip.
+  ///
+  /// In id, this message translates to:
+  /// **'Batalkan non-plot'**
+  String get unskip;
+
+  /// No description provided for @skipReason.
+  ///
+  /// In id, this message translates to:
+  /// **'Alasan non-plot (jalan, kolam, tebing)'**
+  String get skipReason;
+
+  /// No description provided for @skippedAs.
+  ///
+  /// In id, this message translates to:
+  /// **'Non-plot: {reason}'**
+  String skippedAs(String reason);
+
+  /// No description provided for @planned.
+  ///
+  /// In id, this message translates to:
+  /// **'rencana'**
+  String get planned;
+
+  /// No description provided for @actualIntensity.
+  ///
+  /// In id, this message translates to:
+  /// **'{n} plot terukur · IS aktual {pct}%'**
+  String actualIntensity(int n, String pct);
+
   /// No description provided for @plots.
   ///
   /// In id, this message translates to:

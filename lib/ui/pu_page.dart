@@ -9,6 +9,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../sensors/reminders.dart';
 import 'tree_form_page.dart';
 import 'widgets/fields.dart';
+import 'widgets/gps_wait.dart';
 import 'widgets/name_dialog.dart';
 
 /// Tag berikutnya = tag angka terbesar di PU + 1.
@@ -70,6 +71,24 @@ class PuPage extends StatelessWidget {
     }
   }
 
+  Future<void> _skip(BuildContext context, String? reason) async {
+    try {
+      await AppScope.of(context).repo.markSkipped(puId, reason);
+    } catch (e) {
+      if (context.mounted) showError(context, e);
+    }
+  }
+
+  /// Titik rencana → plot milik pengamat, dengan GPS aktual.
+  Future<void> _start(BuildContext context) async {
+    final s = AppScope.of(context);
+    final l = L.of(context);
+    await withGpsDialog(context, (pos) async {
+      if (pos == null) throw StateError(l.gpsUnavailable);
+      await s.repo.claimPu(puId, lat: pos.lat, lon: pos.lon, accuracyM: pos.accuracyM);
+    });
+  }
+
   Future<void> _retakeGps(BuildContext context) async {
     final s = AppScope.of(context);
     final pos = await s.location.current();
@@ -105,6 +124,25 @@ class PuPage extends StatelessWidget {
                 tooltip: l.add, onPressed: () => _addTree(c, rows.map((e) => e.$1).toList()), child: const Icon(Icons.add)),
           ),
           body: ListView(children: [
+            if (pu.skipReason != null)
+              MaterialBanner(
+                content: Text(l.skippedAs(pu.skipReason!)),
+                actions: [TextButton(onPressed: () => _skip(c, null), child: Text(l.unskip))],
+              )
+            else if (pu.planned)
+              MaterialBanner(
+                content: Text(l.plannedPoint),
+                actions: [
+                  TextButton(
+                    onPressed: () async {
+                      final reason = await askName(c, l.skipReason);
+                      if (reason != null && c.mounted) await _skip(c, reason);
+                    },
+                    child: Text(l.markSkipped),
+                  ),
+                  FilledButton(onPressed: () => _start(c), child: Text(l.startHere)),
+                ],
+              ),
             if (pu.lat == null)
               MaterialBanner(
                 content: Text(l.gpsUnavailable),

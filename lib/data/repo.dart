@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import '../core/damage.dart' as core;
 import '../core/geo.dart';
+import '../core/transect.dart';
 import '../core/plot_scoring.dart';
 import '../core/pu_summary.dart';
 import 'evaluate.dart';
@@ -120,6 +121,9 @@ class Repo {
     final id = _id();
     final projectId = await projectIdOfPu(puId);
     await db.transaction(() async {
+      final pu = await (db.select(db.pus)..where((p) => p.id.equals(puId))).getSingle();
+      if (pu.skipReason != null) throw StateError('Plot ditandai non-plot: ${pu.skipReason}');
+      if (pu.planned) await _claim(puId);
       // Cek tag ganda di dalam transaksi: dua ketukan cepat tidak bisa sama-sama lolos.
       final dup = await (db.select(db.measurements)..where((m) => m.puId.equals(puId) & m.tagNo.equals(tagNo))).get();
       if (dup.isNotEmpty) throw StateError('Tag $tagNo sudah ada di PU ini');
@@ -129,6 +133,75 @@ class Repo {
       await _reopen(puId);
     });
     return id;
+  }
+
+  // ---------- blok & transek (metode reklamasi) ----------
+
+  Future<void> setBoundary(String plotId, List<(double, double)> polygon) =>
+      (db.update(db.plots)..where((p) => p.id.equals(plotId)))
+          .write(PlotsCompanion(boundaryJson: Value(jsonEncode([for (final p in polygon) [p.$1, p.$2]]))));
+
+  static List<(double, double)> boundaryOf(Plot plot) => plot.boundaryJson == null
+      ? const []
+      : [for (final p in jsonDecode(plot.boundaryJson!) as List) ((p[0] as num).toDouble(), (p[1] as num).toDouble())];
+
+  /// Buat titik plot rencana. Titik rencana lama yang masih kosong diganti; plot yang sudah diukur tetap.
+  Future<void> createPlannedUnits(String plotId, List<(double, double)> points,
+          {required double a, required double b, required double azimuthDeg}) =>
+      db.transaction(() async {
+        final kept = <String>{};
+        for (final pu in await (db.select(db.pus)..where((p) => p.plotId.equals(plotId))).get()) {
+          final trees = await (db.select(db.measurements)..where((m) => m.puId.equals(pu.id))).get();
+          if (pu.planned && trees.isEmpty && pu.skipReason == null) {
+            await (db.delete(db.pus)..where((p) => p.id.equals(pu.id))).go();
+          } else {
+            kept.add(pu.code);
+          }
+        }
+        var n = 1;
+        for (final (lat, lon) in points) {
+          while (kept.contains('$n')) {
+            n++;
+          }
+          await db.into(db.pus).insert(PusCompanion.insert(
+              id: _id(), plotId: plotId, code: '$n', lat: Value(lat), lon: Value(lon),
+              startedAt: now(), observer: observer(), planned: const Value(true)));
+          n++;
+        }
+        await (db.update(db.plots)..where((p) => p.id.equals(plotId)))
+            .write(PlotsCompanion(gridA: Value(a), gridB: Value(b), gridAzimuth: Value(azimuthDeg)));
+      });
+
+  Future<void> _claim(String puId) => (db.update(db.pus)..where((p) => p.id.equals(puId)))
+      .write(PusCompanion(planned: const Value(false), observer: Value(observer()), startedAt: Value(now())));
+
+  /// Pengamat sampai di titik rencana: GPS aktual disimpan dan plot menjadi miliknya.
+  Future<void> claimPu(String puId, {required double lat, required double lon, double? accuracyM}) async {
+    await _checkOwner('pus', puId);
+    await db.transaction(() async {
+      await _claim(puId);
+      await (db.update(db.pus)..where((p) => p.id.equals(puId)))
+          .write(PusCompanion(lat: Value(lat), lon: Value(lon), accuracyM: Value(accuracyM)));
+    });
+  }
+
+  /// Tandai titik tidak bisa ditanami (jalan, kolam, tebing); null = batalkan.
+  Future<void> markSkipped(String puId, String? reason) async {
+    if (reason != null && (await (db.select(db.measurements)..where((m) => m.puId.equals(puId))).get()).isNotEmpty) {
+      throw StateError('Plot sudah berisi pohon, tidak bisa ditandai non-plot');
+    }
+    await setField('pus', puId, 'skip_reason', reason);
+  }
+
+  /// (jumlah plot terukur, luas blok m², intensitas sampling %).
+  Future<(int, double, double)> blockSampling(String plotId) async {
+    final settings = await settingsOfPlot(plotId);
+    var n = 0;
+    for (final pu in await _pusOf(plotId)) {
+      if ((await (db.select(db.measurements)..where((m) => m.puId.equals(pu.id))).get()).isNotEmpty) n++;
+    }
+    final area = polygonAreaM2(boundaryOf(await _plot(plotId)));
+    return (n, area, samplingIntensityPct(n, settings.unitAreaM2, area));
   }
 
   // ---------- autosave per kolom ----------
@@ -171,7 +244,8 @@ class Repo {
         final d = await (db.select(db.damagePoints)..where((x) => x.id.equals(rowId))).getSingle();
         return (await _measurement(d.measurementId)).observer;
       case 'pus':
-        return (await (db.select(db.pus)..where((x) => x.id.equals(rowId))).getSingle()).observer;
+        final pu = await (db.select(db.pus)..where((x) => x.id.equals(rowId))).getSingle();
+        return pu.planned ? null : pu.observer; // titik rencana boleh diambil siapa pun
       case 'plots':
         final first = await (db.select(db.pus)..where((x) => x.plotId.equals(rowId))..limit(1)).getSingleOrNull();
         return first?.observer;
@@ -335,7 +409,9 @@ class Repo {
     await setField('pus', puId, 'finished', true);
   }
 
-  Future<List<Pu>> _pusOf(String plotId) => (db.select(db.pus)..where((p) => p.plotId.equals(plotId))).get();
+  /// PU / subplot / plot yang dipakai (tanpa titik non-plot).
+  Future<List<Pu>> _pusOf(String plotId) =>
+      (db.select(db.pus)..where((p) => p.plotId.equals(plotId) & p.skipReason.isNull())).get();
 
   Future<List<Plot>> _plotsOfPeriod(String periodId) => (db.select(db.plots)..where((p) => p.periodId.equals(periodId))).get();
 
@@ -389,7 +465,7 @@ class Repo {
     final me = all.pus[plot.code] ?? const PuScore();
     final detail = clusters.isEmpty ? const <String, PuScore>{} : _subScores(subs, all.tables);
     return PlotScore(detail, me.total, me.cls, all.tables,
-        units: clusters.length,
+        units: all.pus.values.where((u) => u.total != null).length,
         plotProd: me.sProd,
         plotIk: me.sIk?.toDouble(),
         plotVcr: me.sVcr?.toDouble(),

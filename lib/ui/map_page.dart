@@ -6,6 +6,8 @@ import 'package:path_provider/path_provider.dart';
 import '../app.dart';
 import '../core/scoring.dart';
 import '../data/db.dart';
+import '../data/repo.dart';
+import 'theme.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../report/tables.dart' show healthName;
 import 'map/cached_tiles.dart';
@@ -32,6 +34,7 @@ class _MapPageState extends State<MapPage> {
   List<Pu>? _pus;
   Map<String, HealthClass?> _cls = {};
   LatLng? _me, _ref;
+  List<LatLng> _boundary = const [];
   bool _located = false;
   late final TileProvider _tiles =
       widget.tiles ?? CachedTileProvider(() async => '${(await getApplicationDocumentsDirectory()).path}/tiles');
@@ -55,6 +58,7 @@ class _MapPageState extends State<MapPage> {
       setState(() {
         _pus = pus.where((p) => p.lat != null && p.lon != null).toList();
         _cls = cls;
+        if (plot != null) _boundary = [for (final p in Repo.boundaryOf(plot)) LatLng(p.$1, p.$2)];
         if (plot?.refLat != null && plot?.refLon != null) _ref = LatLng(plot!.refLat!, plot.refLon!);
       });
     }
@@ -75,7 +79,9 @@ class _MapPageState extends State<MapPage> {
     // (agar ubin bisa dilihat & tersimpan sebelum PU pertama dibuat).
     final anchors = pus == null
         ? const <LatLng>[]
-        : pus.isNotEmpty
+        : _boundary.isNotEmpty
+            ? _boundary
+            : pus.isNotEmpty
             ? [for (final p in pus) LatLng(p.lat!, p.lon!)]
             : [?(_ref ?? _me)];
     final waiting = pus == null || (pus.isEmpty && _ref == null && !_located);
@@ -101,6 +107,10 @@ class _MapPageState extends State<MapPage> {
                       tileProvider: _tiles,
                       maxNativeZoom: 19,
                     ),
+                    if (_boundary.isNotEmpty)
+                      PolygonLayer(polygons: [
+                        Polygon(points: _boundary, borderColor: Fhm.ink, borderStrokeWidth: 2, color: const Color(0x141F4D2B)),
+                      ]),
                     MarkerLayer(markers: [
                       for (final p in pus)
                         Marker(
@@ -111,8 +121,8 @@ class _MapPageState extends State<MapPage> {
                             message: 'PU ${p.code} · ${healthName(_cls[p.code])}',
                             child: CircleAvatar(
                               key: ValueKey('pu-${p.code}'),
-                              backgroundColor: classColor(_cls[p.code]),
-                              child: Text(p.code, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                              backgroundColor: p.skipReason != null ? Fhm.laterite : (p.planned ? Fhm.pencil : classColor(_cls[p.code])),
+                              child: Text(p.skipReason != null ? '×' : p.code, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                             ),
                           ),
                         ),

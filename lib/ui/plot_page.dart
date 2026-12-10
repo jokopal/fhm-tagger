@@ -6,6 +6,7 @@ import '../core/plot_scoring.dart';
 import '../core/scoring.dart';
 import '../data/db.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'block_setup_page.dart';
 import 'map_page.dart';
 import 'pu_page.dart';
 import 'widgets/fields.dart';
@@ -56,6 +57,12 @@ class PlotPage extends StatelessWidget {
             final plot = snap.data;
             return Scaffold(
               appBar: AppBar(title: Text('${fhm ? l.cluster : l.block} ${plot?.code ?? ''}'), actions: [
+                if (!fhm && settings.hasData)
+                  IconButton(
+                    tooltip: l.blockSetup,
+                    icon: const Icon(Icons.grid_on),
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BlockSetupPage(plotId: plotId))),
+                  ),
                 IconButton(
                   tooltip: l.map,
                   icon: const Icon(Icons.map_outlined),
@@ -76,7 +83,9 @@ class PlotPage extends StatelessWidget {
                 item: (c, pu) => ListTile(
                   leading: Icon(pu.finished ? Icons.check_circle : Icons.radio_button_unchecked),
                   title: Text('$unit ${pu.code}'),
-                  subtitle: Text('${pu.observer}${pu.lat == null ? '' : ' · ${pu.lat!.toStringAsFixed(5)}, ${pu.lon!.toStringAsFixed(5)}'}'),
+                  subtitle: Text(pu.skipReason != null
+                      ? l.skippedAs(pu.skipReason!)
+                      : '${pu.planned ? l.planned : pu.observer}${pu.lat == null ? '' : ' · ${pu.lat!.toStringAsFixed(5)}, ${pu.lon!.toStringAsFixed(5)}'}'),
                   onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => PuPage(puId: pu.id))),
                 ),
               ),
@@ -154,6 +163,7 @@ class _ScoreSheetState extends State<ScoreSheet> {
                 ]),
               ),
               const Divider(),
+              if (!_fhm) _Sampling(plotId: widget.plotId),
               if (score.units < 2) Text(l.needTwoUnits, style: TextStyle(color: Theme.of(c).colorScheme.error)),
               Text('${_fhm ? l.clusterScore : l.blockScore}: ${n(score.plotTotal)} · ${healthLabel(l, score.plotClass)} · ${fin ? l.finalLabel : l.provisional}',
                   style: Theme.of(c).textTheme.titleMedium),
@@ -163,4 +173,21 @@ class _ScoreSheetState extends State<ScoreSheet> {
       ),
     );
   }
+}
+
+/// Intensitas sampling aktual blok (bila batas blok sudah diisi).
+class _Sampling extends StatelessWidget {
+  final String plotId;
+  const _Sampling({required this.plotId});
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<(int, double, double)>(
+        future: AppScope.of(context).repo.blockSampling(plotId),
+        builder: (c, snap) {
+          final v = snap.data;
+          if (v == null || v.$2 == 0) return const SizedBox.shrink();
+          final l = L.of(c);
+          return Text(l.actualIntensity(v.$1, fmtNum(v.$3, 1)) + (v.$3 < 10 ? ' · ${l.lowIntensity}' : ''));
+        },
+      );
 }

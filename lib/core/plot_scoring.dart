@@ -82,7 +82,7 @@ PlotScore scorePlot(Map<String, PuSummary> pus, {PlotBaseline? baseline}) {
   final scored = scores.values.where((s) => s.total != null);
   final prod = mean(scored.map((s) => s.sProd)), ik = mean(scored.map((s) => s.sIk)), vc = mean(scored.map((s) => s.sVcr));
   return PlotScore(scores, plotTotal, plotTotal == null ? null : healthClass(plotTotal), tables,
-      units: pus.length,
+      units: totals.length,
       plotProd: prod,
       plotIk: ik,
       plotVcr: vc,

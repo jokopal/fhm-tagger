@@ -112,6 +112,75 @@ class LId extends L {
   }
 
   @override
+  String get blockSetup => 'Batas blok & titik plot';
+
+  @override
+  String get importBoundary => 'Impor KML/GeoJSON';
+
+  @override
+  String get drawBoundary => 'Gambar di peta';
+
+  @override
+  String get drawHint =>
+      'Ketuk peta untuk menambah sudut batas blok (minimal 3).';
+
+  @override
+  String get undo => 'Urungkan';
+
+  @override
+  String get noBoundary => 'Belum ada batas blok';
+
+  @override
+  String get gridA => 'Jarak antar-transek a (m)';
+
+  @override
+  String get gridB => 'Jarak antarplot b (m)';
+
+  @override
+  String get gridAzimuth => 'Arah transek (°)';
+
+  @override
+  String gridPreview(int n, String ha, String pct) {
+    return '$n plot · luas blok $ha ha · IS $pct%';
+  }
+
+  @override
+  String get lowIntensity =>
+      'Intensitas sampling di bawah 10%: rapatkan jarak a atau b';
+
+  @override
+  String get createPlots => 'Buat plot';
+
+  @override
+  String get plannedPoint =>
+      'Titik rencana: ambil GPS setelah sampai di lokasi';
+
+  @override
+  String get startHere => 'Ambil GPS & mulai';
+
+  @override
+  String get markSkipped => 'Tandai non-plot';
+
+  @override
+  String get unskip => 'Batalkan non-plot';
+
+  @override
+  String get skipReason => 'Alasan non-plot (jalan, kolam, tebing)';
+
+  @override
+  String skippedAs(String reason) {
+    return 'Non-plot: $reason';
+  }
+
+  @override
+  String get planned => 'rencana';
+
+  @override
+  String actualIntensity(int n, String pct) {
+    return '$n plot terukur · IS aktual $pct%';
+  }
+
+  @override
   String get plots => 'Plot';
 
   @override
