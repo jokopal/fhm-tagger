@@ -19,6 +19,9 @@ class TreeEval {
   final int? vcr;
   final List<PointResult?> points;
 
+  /// Di bawah diameter minimum metode: tidak ikut indikator maupun mortalitas.
+  final bool excluded;
+
   const TreeEval({
     this.result,
     this.missing = const [],
@@ -34,6 +37,7 @@ class TreeEval {
     this.crownClasses,
     this.vcr,
     this.points = const [],
+    this.excluded = false,
   });
 
   /// Ada yang menghalangi PU ditandai selesai.
@@ -86,6 +90,9 @@ TreeEval evaluateMeasurement(
           return ds.length == 1 ? ds.single : combinedDiameter(ds);
         });
   final lbds = diameter == null ? null : guard(() => lbdsCm2(diameter));
+  if (diameter != null && diameter < s.minDiameterCm) {
+    return TreeEval(excluded: true, warnings: [...warnings, 'belowMinDiameter'], point: point, diameterCm: diameter, lbdsCm2: lbds);
+  }
 
   // Kerusakan
   final sorted = pts.toList()..sort((a, b) => a.idx.compareTo(b.idx));

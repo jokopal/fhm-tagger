@@ -110,14 +110,15 @@ Future<ReportData> buildReport(Repo repo, String periodId) async {
     final pus = await (db.select(db.pus)..where((p) => p.plotId.equals(plot.id))..orderBy([(p) => OrderingTerm.asc(p.code)])).get();
     for (final pu in pus) {
       final evals = await repo.evaluatePu(pu.id);
-      final dead = evals.where((e) => e.$1.status != 'alive').toList();
+      final counted = evals.where((e) => !e.$2.excluded).toList();
+      final dead = counted.where((e) => e.$1.status != 'alive').toList();
       final causes = <String, int>{};
       for (final (m, _) in dead) {
         if (m.deathCause != null) causes[m.deathCause!] = (causes[m.deathCause!] ?? 0) + 1;
       }
       puRows.add(PuRow(plot.code, pu.code, pu.observer, pu.lat, pu.lon, pu.accuracyM, pu.slopeDeg,
-          summarizePu(evals.map((e) => e.$2.result).whereType<TreeResult>().toList()), rel.pus[pu.code]!, abs?.pus[pu.code],
-          nTotal: evals.length, nDead: dead.length, deathCauses: causes));
+          summarizePu(areaM2: settings.unitAreaM2, evals.map((e) => e.$2.result).whereType<TreeResult>().toList()), rel.pus[pu.code]!, abs?.pus[pu.code],
+          nTotal: counted.length, nDead: dead.length, deathCauses: causes));
       for (final (m, e) in evals) {
         final pts = await (db.select(db.damagePoints)..where((d) => d.measurementId.equals(m.id))..orderBy([(d) => OrderingTerm.asc(d.idx)])).get();
         final types = await repo.damageTypesOf(project.id);
@@ -164,7 +165,7 @@ Future<ReportData> buildReport(Repo repo, String periodId) async {
       var dead = 0, total = 0;
       final puTrend = <TrendRow>[];
       for (final pu in pus) {
-        final ms = await (db.select(db.measurements)..where((m) => m.puId.equals(pu.id))).get();
+        final ms = (await repo.evaluatePu(pu.id)).where((e) => !e.$2.excluded).map((e) => e.$1).toList();
         final nDead = ms.where((m) => m.status != 'alive').length;
         dead += nDead;
         total += ms.length;

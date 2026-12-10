@@ -362,6 +362,10 @@ class LId extends L {
   String get wBelowThreshold => 'Di bawah ambang — IK titik 0';
 
   @override
+  String get wBelowMinDiameter =>
+      'Di bawah diameter minimum metode: tidak ikut dihitung';
+
+  @override
   String get wOddPair => 'Kombinasi lokasi–tipe tidak lazim, periksa lagi';
 
   @override

@@ -17,6 +17,7 @@ String warningText(L l, String w) {
     'photoNeeded' => l.wPhotoNeeded,
     'luxGap' => l.wLuxGap,
     'note999' => l.wNote999,
+    'belowMinDiameter' => l.wBelowMinDiameter,
     'error' => l.errorPrefix(w.substring(6)),
     _ => w,
   };

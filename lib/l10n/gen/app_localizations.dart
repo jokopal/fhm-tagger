@@ -774,6 +774,12 @@ abstract class L {
   /// **'Di bawah ambang — IK titik 0'**
   String get wBelowThreshold;
 
+  /// No description provided for @wBelowMinDiameter.
+  ///
+  /// In id, this message translates to:
+  /// **'Di bawah diameter minimum metode: tidak ikut dihitung'**
+  String get wBelowMinDiameter;
+
   /// No description provided for @wOddPair.
   ///
   /// In id, this message translates to:

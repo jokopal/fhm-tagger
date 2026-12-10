@@ -142,6 +142,7 @@
   "bFoliage": "% dari keseluruhan daun",
   "bFree": "bebas — jelaskan di catatan",
   "wBelowThreshold": "Di bawah ambang — IK titik 0",
+  "wBelowMinDiameter": "Di bawah diameter minimum metode: tidak ikut dihitung",
   "wOddPair": "Kombinasi lokasi–tipe tidak lazim, periksa lagi",
   "wNoteRequired": "Kode 31 wajib catatan",
   "wPhotoNeeded": "Dekat ambang / ragu — ambil foto",

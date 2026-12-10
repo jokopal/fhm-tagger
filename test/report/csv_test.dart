@@ -26,7 +26,7 @@ void main() {
     final d = await buildReport(fx.repo, await fx.period('S1', [3, 4, 5], finish: true));
     final t = puTable(d);
     final row = t.rows.first;
-    expect(row[t.header.indexOf('LBDS DRC (m²)')], 0.0007);
+    expect(row[t.header.indexOf('LBDS DRC (m²/ha)')], 0.042);
     for (final r in [...t.rows, ...plotTable(d).rows, ...classTable(d).rows]) {
       for (final v in r.whereType<double>()) {
         expect((v * 1e4 - (v * 1e4).roundToDouble()).abs() < 1e-6 || v.abs() > 90, isTrue, reason: '$v');

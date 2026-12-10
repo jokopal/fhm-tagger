@@ -44,7 +44,10 @@ class PuSummary {
 
 double? _mean(Iterable<double> xs) => xs.isEmpty ? null : xs.reduce((a, b) => a + b) / xs.length;
 
-PuSummary summarizePu(List<TreeResult> trees) {
+double? _perHa(Iterable<double> xs, double areaM2) => xs.isEmpty ? null : xs.reduce((a, b) => a + b) / (areaM2 / 10000);
+
+/// [areaM2] = luas unit ukur; LBDS dilaporkan sebagai jumlah per hektare (PRD §6.0, §6.5).
+PuSummary summarizePu(List<TreeResult> trees, {required double areaM2}) {
   final alive = trees.where((t) => t.status == TreeStatus.alive).toList();
   final dbh = alive.where((t) => t.point == MeasurePoint.dbh);
   final drc = alive.where((t) => t.point == MeasurePoint.drc);
@@ -53,8 +56,8 @@ PuSummary summarizePu(List<TreeResult> trees) {
     causes[t.deathCause!] = (causes[t.deathCause!] ?? 0) + 1;
   }
   return PuSummary(
-    lbdsDbh: _mean(dbh.map((t) => t.lbdsM2!)),
-    lbdsDrc: _mean(drc.map((t) => t.lbdsM2!)),
+    lbdsDbh: _perHa(dbh.map((t) => t.lbdsM2!), areaM2),
+    lbdsDrc: _perHa(drc.map((t) => t.lbdsM2!), areaM2),
     ik: _mean(alive.map((t) => t.ik!)),
     vcr: _mean(alive.map((t) => t.vcr!.toDouble())),
     nDbh: dbh.length,
