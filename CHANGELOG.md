@@ -1,5 +1,15 @@
 # Catatan perubahan
 
+## 1.2.0
+
+- Dua metode plot per proyek: **FHM baku** (klaster 4 subplot, posisi dihitung otomatis, diameter minimum 12,7 cm) dan **FHM penyesuaian reklamasi** (plot tunggal pada transek).
+- Metode reklamasi: batas blok dari KML/GeoJSON atau digambar di peta, jarak a × b, titik plot rencana, titik non-plot, intensitas sampling.
+- **Produktivitas kini LBDS per hektare** (sebelumnya rata-rata per pohon). Skor proyek lama berubah dan baseline dihitung ulang otomatis.
+- Titik ukur diameter bisa dipilih per tanaman (metode reklamasi).
+- Paket `.fhmt` versi 2; paket dari 1.1 tetap bisa diimpor.
+
+Pembaruan dari 1.1.0 dipasang langsung di atas versi lama.
+
 ## 1.1.0 (8 Des 2026)
 
 Rilis produksi pertama, ditandatangani kunci rilis.

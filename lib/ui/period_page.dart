@@ -6,6 +6,7 @@ import '../data/repo.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'plot_page.dart';
 import 'report_page.dart';
+import 'widgets/gps_wait.dart';
 import 'widgets/name_dialog.dart';
 
 class PeriodPage extends StatelessWidget {
@@ -16,8 +17,13 @@ class PeriodPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final l = L.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.plots), actions: [
+    return FutureBuilder(
+      future: s.repo.settingsOfPeriod(periodId),
+      builder: (context, snap) {
+        final set = snap.data;
+        if (set == null) return const Scaffold(body: SizedBox.shrink());
+        return Scaffold(
+      appBar: AppBar(title: Text(set.isFhm ? l.cluster : l.block), actions: [
         TextButton.icon(
           icon: const Icon(Icons.summarize_outlined),
           label: Text(l.report),
@@ -27,8 +33,14 @@ class PeriodPage extends StatelessWidget {
       floatingActionButton: FloatingActionButton(
         tooltip: l.add,
         onPressed: () async {
-          final n = await askName(context, l.plotCode);
-          if (n != null) await s.repo.createPlot(periodId, n);
+          final n = await askName(context, set.isFhm ? l.clusterCode : l.blockCode);
+          if (n == null || !context.mounted) return;
+          if (set.isFhm) {
+            // Pengamat berdiri di pusat Subplot 1; posisi Subplot 2–4 dihitung.
+            await withGpsDialog(context, (pos) => s.repo.createCluster(periodId, n, lat: pos?.lat, lon: pos?.lon, accuracyM: pos?.accuracyM));
+          } else {
+            await s.repo.createPlot(periodId, n);
+          }
         },
         child: const Icon(Icons.add),
       ),
@@ -40,6 +52,8 @@ class PeriodPage extends StatelessWidget {
           onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => PlotPage(plotId: p.id))),
         ),
       ),
+    );
+      },
     );
   }
 }

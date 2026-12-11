@@ -7,10 +7,11 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../data/db.dart';
+import '../data/repo.dart';
 
 /// Paket .fhmt = ZIP berisi data.json (seluruh proyek) + photos/ (PRD §8).
 const fhmtFormat = 'fhmt';
-const fhmtVersion = 1;
+const fhmtVersion = 2;
 
 class TagConflict {
   final String puId, tagNo, localId;
@@ -152,12 +153,22 @@ Future<ImportResult> importPackage(AppDb db, List<int> bytes, {required String p
   if (version is! int) throw const FormatException('Paket rusak: versi tidak ada');
   if (version > fhmtVersion) throw const FormatException('Versi paket lebih baru dari aplikasi ini; perbarui FHM Tagger');
   try {
-    return await _merge(db, data, zip, photoDir);
+    if (version < 2) _upgradeV1(data);
+    final r = await _merge(db, data, zip, photoDir);
+    // Baseline paket v1 bersatuan lama (LBDS per pohon): dibuang lalu dihitung ulang.
+    if (version < 2) await Repo(db, observer: () => '').rebuildBaselines();
+    return r;
   } on FormatException {
     rethrow;
   } on TypeError catch (e) {
     throw FormatException('Paket rusak: $e');
   }
+}
+
+/// Paket v1 → v2: kolom baru diberi nilai bawaan, baseline dibuang.
+void _upgradeV1(Map<String, dynamic> data) {
+  data['pus'] = [for (final p in (data['pus'] as List? ?? const [])) {...(p as Map), 'planned': false}];
+  data.remove('baselines');
 }
 
 Future<ImportResult> _merge(AppDb db, Map<String, dynamic> data, Archive zip, String photoDir) async {
@@ -226,8 +237,15 @@ Future<ImportResult> _merge(AppDb db, Map<String, dynamic> data, Archive zip, St
         await db.into(db.plots).insert(inc);
         r.added++;
       } else {
-        ids[inc.id] = local.firstWhere((p) => p.id == inc.id, orElse: () => local.first).id;
-        r.skipped++;
+        final l = local.firstWhere((p) => p.id == inc.id, orElse: () => local.first);
+        ids[inc.id] = l.id;
+        if (l.boundaryJson == null && inc.boundaryJson != null) {
+          await (db.update(db.plots)..where((p) => p.id.equals(l.id))).write(PlotsCompanion(
+              boundaryJson: Value(inc.boundaryJson), gridA: Value(inc.gridA), gridB: Value(inc.gridB), gridAzimuth: Value(inc.gridAzimuth)));
+          r.updated++;
+        } else {
+          r.skipped++;
+        }
       }
     }
     final finishedInPackage = <String>{}; // id PU lokal yang di paket berstatus selesai
@@ -244,14 +262,22 @@ Future<ImportResult> _merge(AppDb db, Map<String, dynamic> data, Archive zip, St
       final l = local.firstWhere((p) => p.id == inc.id, orElse: () => local.first);
       ids[inc.id] = l.id;
       if (inc.finished) finishedInPackage.add(l.id);
-      final gps = l.lat == null && inc.lat != null;
+      // Titik rencana yang sudah diukur di HP lain: ambil GPS aktual dan pemiliknya.
+      final claimed = l.planned && !inc.planned;
+      final gps = claimed || (l.lat == null && inc.lat != null);
       final fin = !l.finished && inc.finished;
-      if (gps || fin) {
+      final skip = l.skipReason == null &&
+          inc.skipReason != null &&
+          (await (db.select(db.measurements)..where((m) => m.puId.equals(l.id))).get()).isEmpty;
+      if (gps || fin || skip) {
         await (db.update(db.pus)..where((p) => p.id.equals(l.id))).write(PusCompanion(
           lat: gps ? Value(inc.lat) : const Value.absent(),
           lon: gps ? Value(inc.lon) : const Value.absent(),
           accuracyM: gps ? Value(inc.accuracyM) : const Value.absent(),
           finished: fin ? const Value(true) : const Value.absent(),
+          planned: claimed ? const Value(false) : const Value.absent(),
+          observer: claimed ? Value(inc.observer) : const Value.absent(),
+          skipReason: skip ? Value(inc.skipReason) : const Value.absent(),
         ));
         r.updated++;
       } else {

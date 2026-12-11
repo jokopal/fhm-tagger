@@ -1,3 +1,4 @@
+import 'package:fhm_tagger/core/geo.dart';
 import 'package:fhm_tagger/core/scoring.dart';
 import 'package:fhm_tagger/report/report_data.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -3,6 +3,8 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../core/damage.dart' as core;
+import '../core/geo.dart';
+import '../core/transect.dart';
 import '../core/plot_scoring.dart';
 import '../core/pu_summary.dart';
 import 'evaluate.dart';
@@ -26,11 +28,11 @@ class Repo {
 
   String _id() => _uuid.v4();
 
-  Future<String> createProject({required String name, String? institution, String preset = 'none'}) async {
+  Future<String> createProject({required String name, String? institution, String preset = 'none', String method = 'reklamasi'}) async {
     final id = _id();
     await db.transaction(() async {
       await db.into(db.projects).insert(ProjectsCompanion.insert(
-          id: id, name: name, institution: Value(institution), settingsJson: const ProjectSettings().toJson(), createdAt: now()));
+          id: id, name: name, institution: Value(institution), settingsJson: (method == 'fhm' ? const ProjectSettings.fhm() : const ProjectSettings()).toJson(), createdAt: now()));
       for (final t in core.defaultDamageTypes) {
         await db.into(db.damageTypes).insert(DamageTypesCompanion.insert(
             id: _id(), projectId: id, code: t.code, name: t.name, threshold: Value(t.threshold),
@@ -46,6 +48,11 @@ class Repo {
   Future<Project> project(String id) => (db.select(db.projects)..where((p) => p.id.equals(id))).getSingle();
 
   Future<ProjectSettings> settingsOf(String projectId) async => ProjectSettings.fromJson((await project(projectId)).settingsJson);
+
+  Future<ProjectSettings> settingsOfPeriod(String periodId) async =>
+      settingsOf((await (db.select(db.periods)..where((p) => p.id.equals(periodId))).getSingle()).projectId);
+
+  Future<ProjectSettings> settingsOfPlot(String plotId) async => settingsOf(await _projectIdOfPlot(plotId));
 
   Future<void> updateSettings(String projectId, ProjectSettings s) async {
     if ((await project(projectId)).locked) throw StateError('Pengaturan terkunci: proyek sudah berisi data pohon');
@@ -66,9 +73,30 @@ class Repo {
     return id;
   }
 
+  /// Metode FHM: klaster berisi Subplot 1–4; posisi 2–4 dihitung dari pusat Subplot 1.
+  Future<String> createCluster(String periodId, String code, {double? lat, double? lon, double? accuracyM}) => db.transaction(() async {
+        final plot = await createPlot(periodId, code);
+        final centers = (lat == null || lon == null) ? null : subplotCenters(lat, lon);
+        for (var i = 0; i < 4; i++) {
+          await createPu(plot, '${i + 1}', lat: centers?[i].$1, lon: centers?[i].$2, accuracyM: i == 0 ? accuracyM : null);
+        }
+        return plot;
+      });
+
+  /// Dipanggil saat aplikasi mulai: menyelesaikan pembaruan data setelah naik versi database.
+  Future<void> upgradeData() async {
+    await db.customSelect('SELECT 1').get(); // buka database (menjalankan migrasi)
+    if (!db.needsRebaseline) return;
+    await rebuildBaselines();
+    db.needsRebaseline = false;
+  }
+
   Future<String> createPu(String plotId, String code, {double? lat, double? lon, double? accuracyM}) async {
     final dup = await (db.select(db.pus)..where((p) => p.plotId.equals(plotId) & p.code.equals(code))).get();
     if (dup.isNotEmpty) throw StateError('Kode PU $code sudah ada di plot ini');
+    if ((await settingsOfPlot(plotId)).isFhm && (await _pusOf(plotId)).length >= 4) {
+      throw StateError('Klaster FHM hanya berisi 4 subplot');
+    }
     final id = _id();
     await db.into(db.pus).insert(PusCompanion.insert(
         id: id, plotId: plotId, code: code, lat: Value(lat), lon: Value(lon), accuracyM: Value(accuracyM),
@@ -96,6 +124,9 @@ class Repo {
     final id = _id();
     final projectId = await projectIdOfPu(puId);
     await db.transaction(() async {
+      final pu = await (db.select(db.pus)..where((p) => p.id.equals(puId))).getSingle();
+      if (pu.skipReason != null) throw StateError('Plot ditandai non-plot: ${pu.skipReason}');
+      if (pu.planned) await _claim(puId);
       // Cek tag ganda di dalam transaksi: dua ketukan cepat tidak bisa sama-sama lolos.
       final dup = await (db.select(db.measurements)..where((m) => m.puId.equals(puId) & m.tagNo.equals(tagNo))).get();
       if (dup.isNotEmpty) throw StateError('Tag $tagNo sudah ada di PU ini');
@@ -105,6 +136,75 @@ class Repo {
       await _reopen(puId);
     });
     return id;
+  }
+
+  // ---------- blok & transek (metode reklamasi) ----------
+
+  Future<void> setBoundary(String plotId, List<(double, double)> polygon) =>
+      (db.update(db.plots)..where((p) => p.id.equals(plotId)))
+          .write(PlotsCompanion(boundaryJson: Value(jsonEncode([for (final p in polygon) [p.$1, p.$2]]))));
+
+  static List<(double, double)> boundaryOf(Plot plot) => plot.boundaryJson == null
+      ? const []
+      : [for (final p in jsonDecode(plot.boundaryJson!) as List) ((p[0] as num).toDouble(), (p[1] as num).toDouble())];
+
+  /// Buat titik plot rencana. Titik rencana lama yang masih kosong diganti; plot yang sudah diukur tetap.
+  Future<void> createPlannedUnits(String plotId, List<(double, double)> points,
+          {required double a, required double b, required double azimuthDeg}) =>
+      db.transaction(() async {
+        final kept = <String>{};
+        for (final pu in await (db.select(db.pus)..where((p) => p.plotId.equals(plotId))).get()) {
+          final trees = await (db.select(db.measurements)..where((m) => m.puId.equals(pu.id))).get();
+          if (pu.planned && trees.isEmpty && pu.skipReason == null) {
+            await (db.delete(db.pus)..where((p) => p.id.equals(pu.id))).go();
+          } else {
+            kept.add(pu.code);
+          }
+        }
+        var n = 1;
+        for (final (lat, lon) in points) {
+          while (kept.contains('$n')) {
+            n++;
+          }
+          await db.into(db.pus).insert(PusCompanion.insert(
+              id: _id(), plotId: plotId, code: '$n', lat: Value(lat), lon: Value(lon),
+              startedAt: now(), observer: observer(), planned: const Value(true)));
+          n++;
+        }
+        await (db.update(db.plots)..where((p) => p.id.equals(plotId)))
+            .write(PlotsCompanion(gridA: Value(a), gridB: Value(b), gridAzimuth: Value(azimuthDeg)));
+      });
+
+  Future<void> _claim(String puId) => (db.update(db.pus)..where((p) => p.id.equals(puId)))
+      .write(PusCompanion(planned: const Value(false), observer: Value(observer()), startedAt: Value(now())));
+
+  /// Pengamat sampai di titik rencana: GPS aktual disimpan dan plot menjadi miliknya.
+  Future<void> claimPu(String puId, {required double lat, required double lon, double? accuracyM}) async {
+    await _checkOwner('pus', puId);
+    await db.transaction(() async {
+      await _claim(puId);
+      await (db.update(db.pus)..where((p) => p.id.equals(puId)))
+          .write(PusCompanion(lat: Value(lat), lon: Value(lon), accuracyM: Value(accuracyM)));
+    });
+  }
+
+  /// Tandai titik tidak bisa ditanami (jalan, kolam, tebing); null = batalkan.
+  Future<void> markSkipped(String puId, String? reason) async {
+    if (reason != null && (await (db.select(db.measurements)..where((m) => m.puId.equals(puId))).get()).isNotEmpty) {
+      throw StateError('Plot sudah berisi pohon, tidak bisa ditandai non-plot');
+    }
+    await setField('pus', puId, 'skip_reason', reason);
+  }
+
+  /// (jumlah plot terukur, luas blok m², intensitas sampling %).
+  Future<(int, double, double)> blockSampling(String plotId) async {
+    final settings = await settingsOfPlot(plotId);
+    var n = 0;
+    for (final pu in await _pusOf(plotId)) {
+      if ((await (db.select(db.measurements)..where((m) => m.puId.equals(pu.id))).get()).isNotEmpty) n++;
+    }
+    final area = polygonAreaM2(boundaryOf(await _plot(plotId)));
+    return (n, area, samplingIntensityPct(n, settings.unitAreaM2, area));
   }
 
   // ---------- autosave per kolom ----------
@@ -147,7 +247,8 @@ class Repo {
         final d = await (db.select(db.damagePoints)..where((x) => x.id.equals(rowId))).getSingle();
         return (await _measurement(d.measurementId)).observer;
       case 'pus':
-        return (await (db.select(db.pus)..where((x) => x.id.equals(rowId))).getSingle()).observer;
+        final pu = await (db.select(db.pus)..where((x) => x.id.equals(rowId))).getSingle();
+        return pu.planned ? null : pu.observer; // titik rencana boleh diambil siapa pun
       case 'plots':
         final first = await (db.select(db.pus)..where((x) => x.plotId.equals(rowId))..limit(1)).getSingleOrNull();
         return first?.observer;
@@ -311,9 +412,15 @@ class Repo {
     await setField('pus', puId, 'finished', true);
   }
 
-  Future<bool> isPlotFinal(String plotId) async {
-    final pus = await (db.select(db.pus)..where((p) => p.plotId.equals(plotId))).get();
-    if (pus.isEmpty) return false;
+  /// PU / subplot / plot yang dipakai (tanpa titik non-plot).
+  Future<List<Pu>> _pusOf(String plotId) =>
+      (db.select(db.pus)..where((p) => p.plotId.equals(plotId) & p.skipReason.isNull())).get();
+
+  Future<List<Plot>> _plotsOfPeriod(String periodId) => (db.select(db.plots)..where((p) => p.periodId.equals(periodId))).get();
+
+  Future<bool> _allFinished(String plotId, {required int minPus}) async {
+    final pus = await _pusOf(plotId);
+    if (pus.length < minPus) return false;
     for (final p in pus) {
       if (!p.finished) return false;
       final n = await (db.select(db.measurements)..where((m) => m.puId.equals(p.id))).get();
@@ -322,24 +429,72 @@ class Repo {
     return true;
   }
 
-  /// Skor plot. Pohon yang belum lengkap tidak dihitung (skor SEMENTARA).
-  Future<PlotScore> scorePlotOf(String plotId, {bool absolute = false}) async {
-    final pus = await (db.select(db.pus)..where((p) => p.plotId.equals(plotId))).get();
-    final summaries = <String, PuSummary>{};
-    for (final pu in pus) {
-      final results = (await evaluatePu(pu.id)).map((e) => e.$2.result).whereType<TreeResult>().toList();
-      summaries[pu.code] = summarizePu(results);
+  /// FINAL / SEMENTARA. Metode FHM: semua klaster periode harus lengkap (4 subplot), karena saling dibandingkan.
+  Future<bool> isPlotFinal(String plotId) async {
+    final settings = await settingsOf(await _projectIdOfPlot(plotId));
+    if (!settings.isFhm) return _allFinished(plotId, minPus: 1);
+    for (final c in await _plotsOfPeriod((await _plot(plotId)).periodId)) {
+      if (!await _allFinished(c.id, minPus: 4)) return false;
     }
-    PlotBaseline? baseline;
-    if (absolute) {
-      final row = await _baselineRow(await _projectIdOfPlot(plotId), (await _plot(plotId)).code);
-      if (row != null) baseline = baselineFromJson(row.json);
-    }
-    return scorePlot(summaries, baseline: baseline);
+    return true;
   }
 
-  Future<bool> hasBaseline(String plotId) async =>
-      await _baselineRow(await _projectIdOfPlot(plotId), (await _plot(plotId)).code) != null;
+  Future<List<TreeResult>> _results(String puId) async => (await evaluatePu(puId)).map((e) => e.$2.result).whereType<TreeResult>().toList();
+
+  /// Skor plot / klaster. Pohon yang belum lengkap tidak dihitung (skor SEMENTARA).
+  /// Metode reklamasi: plot lingkaran dalam satu blok saling dibandingkan.
+  /// Metode FHM: klaster dalam satu periode saling dibandingkan; `pus` berisi rincian subplot.
+  Future<PlotScore> scorePlotOf(String plotId, {bool absolute = false}) async {
+    final plot = await _plot(plotId);
+    final projectId = await _projectIdOfPlot(plotId);
+    final settings = await settingsOf(projectId);
+    PlotBaseline? baseline;
+    if (absolute) {
+      final row = await _baselineRow(projectId, _baselineKey(settings, plot));
+      if (row != null) baseline = baselineFromJson(row.json);
+    }
+    final subs = <String, PuSummary>{
+      for (final pu in await _pusOf(plotId)) pu.code: summarizePu(await _results(pu.id), areaM2: settings.unitAreaM2),
+    };
+    if (!settings.isFhm) return scorePlot(subs, baseline: baseline);
+
+    final clusters = <String, PuSummary>{};
+    for (final c in await _plotsOfPeriod(plot.periodId)) {
+      final pus = await _pusOf(c.id);
+      if (pus.isEmpty) continue;
+      clusters[c.code] = summarizePu([for (final pu in pus) ...await _results(pu.id)], areaM2: pus.length * settings.unitAreaM2);
+    }
+    final all = scorePlot(clusters, baseline: baseline);
+    final me = all.pus[plot.code] ?? const PuScore();
+    final detail = clusters.isEmpty ? const <String, PuScore>{} : _subScores(subs, all.tables);
+    return PlotScore(detail, me.total, me.cls, all.tables,
+        units: all.pus.values.where((u) => u.total != null).length,
+        plotProd: me.sProd,
+        plotIk: me.sIk?.toDouble(),
+        plotVcr: me.sVcr?.toDouble(),
+        plotWeakest: me.weakest);
+  }
+
+  /// Rincian subplot dinilai dengan tabel kelas klaster (sama-sama per hektare).
+  Map<String, PuScore> _subScores(Map<String, PuSummary> subs, PlotBaseline tables) {
+    // Subplot hanya bisa dinilai bila tabel untuk kelompok diameternya ada.
+    final usable = {
+      for (final e in subs.entries)
+        if ((e.value.lbdsDbh == null || tables.dbh != null) &&
+            (e.value.lbdsDrc == null || tables.drc != null) &&
+            (e.value.ik == null || tables.ik != null) &&
+            (e.value.vcr == null || tables.vcr != null))
+          e.key: e.value,
+    };
+    return {for (final k in subs.keys) k: const PuScore(), ...scorePlot(usable, baseline: tables).pus};
+  }
+
+  String _baselineKey(ProjectSettings s, Plot plot) => s.isFhm ? '*' : plot.code;
+
+  Future<bool> hasBaseline(String plotId) async {
+    final projectId = await _projectIdOfPlot(plotId);
+    return await _baselineRow(projectId, _baselineKey(await settingsOf(projectId), await _plot(plotId))) != null;
+  }
 
   /// Baseline plot; bila ada lebih dari satu (data lama hasil gabung), yang periodenya paling awal dipakai.
   Future<Baseline?> _baselineRow(String projectId, String plotCode) async {
@@ -355,10 +510,24 @@ class Repo {
     if (!await isPlotFinal(plotId)) return;
     final plot = await _plot(plotId);
     final projectId = await _projectIdOfPlot(plotId);
-    if (await _baselineRow(projectId, plot.code) != null) return;
+    final key = _baselineKey(await settingsOf(projectId), plot);
+    if (await _baselineRow(projectId, key) != null) return;
     final s = await scorePlotOf(plotId);
     await db.into(db.baselines).insert(BaselinesCompanion.insert(
-        id: _id(), projectId: projectId, plotCode: plot.code, periodId: plot.periodId, json: baselineToJson(s.tables)));
+        id: _id(), projectId: projectId, plotCode: key, periodId: plot.periodId, json: baselineToJson(s.tables)));
+  }
+
+  /// Hitung ulang baseline dari periode final paling awal (setelah satuan LBDS berubah / impor paket lama).
+  Future<void> rebuildBaselines() async {
+    await db.transaction(() async {
+      await db.delete(db.baselines).go();
+      final periods = await (db.select(db.periods)..orderBy([(p) => OrderingTerm.asc(p.createdAt)])).get();
+      for (final p in periods) {
+        for (final plot in await _plotsOfPeriod(p.id)) {
+          await freezeBaselineIfFirst(plot.id);
+        }
+      }
+    });
   }
 
   Future<Map<String, core.DamageType>> damageTypesOf(String projectId) async {

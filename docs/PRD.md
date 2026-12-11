@@ -117,6 +117,37 @@ Setiap baris memakai UUID supaya data dari beberapa HP bisa digabung tanpa bentr
 
 Semua aturan di bawah ini menjadi unit test (lihat §10).
 
+### 6.0 Metode plot (revisi 11 Des 2026)
+
+Setiap proyek memilih satu dari dua metode saat dibuat. Penilaian pohon (kerusakan §6.3, tajuk §6.4) dan skor 1–10 (§6.6) sama; yang berbeda desain plot, peletakan, dan satuan produktivitas. Metode terkunci setelah pohon pertama.
+
+| Hal | Metode 1: FHM baku (`fhm`) | Metode 2: FHM penyesuaian reklamasi (`reklamasi`) |
+|---|---|---|
+| Susunan di aplikasi | Klaster → Subplot 1–4 → Pohon | Blok → Plot lingkaran → Pohon |
+| Jari-jari | 7,32 m, terkunci | 7,32 m bawaan, bisa diubah (mis. 17,8 m) |
+| Penempatan | Pengguna menetapkan pusat Subplot 1; aplikasi menghitung Subplot 2–4 berjarak 36,6 m pada azimut 360°, 120°, 240° | Batas blok + jarak antar-transek (a) dan antarplot (b); aplikasi membuat titik pusat plot pada transek dengan awal acak |
+| Diameter minimum | 12,7 cm, bisa diubah | 0 cm (semua tanaman) |
+| Titik ukur diameter | 1,3 m (DBH) | per tanaman: 1,3 m atau pangkal; tinggi ukur dicatat |
+| Unit skoring | Klaster | Plot |
+| Pembanding skor 1–10 | semua klaster dalam satu periode | semua plot dalam satu blok |
+| Luas pembagi LBDS | jumlah subplot × π × 7,32² (4 subplot = 673,3 m²) | π × r² per plot (168,3 m² bawaan) |
+
+**Aturan Metode 1**
+- Nilai klaster dihitung dari semua pohon 4 subplot yang digabung. Rincian per subplot tetap ditampilkan.
+- Pohon hidup dengan diameter di bawah batas tidak ikut indikator maupun mortalitas, dan diberi peringatan.
+- Mikroplot dan plot annular belum dicakup.
+
+**Aturan Metode 2**
+- a dan b ≥ pembulatan ke atas 2 × r (15 m untuk r 7,32 m).
+- Intensitas sampling (IS) = jumlah plot terukur × π × r² ÷ luas blok × 100 %. Target ≥ 10 % (SE.1/MENLHK/SETJEN/KUM.1/1/2024). IS < 10 % diberi peringatan, tidak diblokir. Untuk r 7,32 m, a = b ≤ 41 m memenuhi 10 %.
+- Titik plot yang jatuh di tempat yang tidak bisa ditanami (jalan, kolam, tebing) ditandai **non-plot** dengan alasan, tidak dipindahkan, dan tidak dihitung dalam IS.
+
+**Pembanding berisi satu unit** (satu klaster dalam periode, atau satu plot dalam blok) menghasilkan skor 10 untuk semua indikator (§6.6, w = 0). Aplikasi menampilkan peringatan "skor relatif butuh minimal 2 unit".
+
+**Proyek yang dibuat sebelum revisi ini** dianggap Metode 2 tanpa transek. Skornya berubah karena produktivitas kini per hektare, dan baseline dihitung ulang.
+
+Sumber desain: Tallent-Halsell (1994); Mangold (1997); Permenhut P.60/Menhut-II/2009; SE Menteri LHK SE.1/MENLHK/SETJEN/KUM.1/1/2024.
+
 ### 6.1 Diameter & LBDS
 
 - **Pilihan titik ukur:** tinggi < 1,3 m → **DRC**; tinggi ≥ 1,3 m → **DBH** [G 16, J1-C2]. Aplikasi menentukannya otomatis dari tinggi, jadi tinggi wajib diisi [S].
@@ -221,8 +252,8 @@ Catatan:
 ### 6.5 Rekap PU
 
 Pohon yang dihitung hanya pohon **hidup** [J1-B6]. Untuk setiap PU:
-- **LBDS-DBH** = rata-rata LBDS (m²) pohon yang diukur DBH;
-- **LBDS-DRC** = rata-rata LBDS (m²) pohon yang diukur DRC. Keduanya tidak pernah digabung [J1-C2, J2-5];
+- **LBDS-DBH** = jumlah LBDS (m²) pohon DBH ÷ luas unit (ha), satuan m²/ha (§6.0);
+- **LBDS-DRC** = jumlah LBDS (m²) pohon DRC ÷ luas unit (ha). Keduanya tidak pernah digabung [J1-C2, J2-5];
 - n DBH, n DRC, proporsi DBH/DRC;
 - **IK PU** = rata-rata IK pohon;
 - **VCR PU** = rata-rata VCR pohon;

@@ -1,4 +1,4 @@
-import 'dart:math';
+import '../core/geo.dart';
 
 import 'package:drift/drift.dart' show BooleanExpressionOperators, OrderingTerm;
 
@@ -81,17 +81,6 @@ class ReportData {
   const ReportData(this.meta, this.projectName, this.periodName, this.plots, this.trees, this.pus, this.trend);
 }
 
-const _earthR = 6371008.8;
-
-/// Titik pada jarak [distM] dan azimut [azimuthDeg] dari (lat, lon), bumi bola.
-(double, double) offsetPosition(double lat, double lon, double distM, double azimuthDeg) {
-  const rad = pi / 180;
-  final d = distM / _earthR, th = azimuthDeg * rad, p1 = lat * rad, l1 = lon * rad;
-  final p2 = asin(sin(p1) * cos(d) + cos(p1) * sin(d) * cos(th));
-  final l2 = l1 + atan2(sin(th) * sin(d) * cos(p1), cos(d) - sin(p1) * sin(p2));
-  return (p2 / rad, l2 / rad);
-}
-
 Future<ReportData> buildReport(Repo repo, String periodId) async {
   final db = repo.db;
   final period = await (db.select(db.periods)..where((p) => p.id.equals(periodId))).getSingle();
@@ -103,21 +92,37 @@ Future<ReportData> buildReport(Repo repo, String periodId) async {
   final plotReports = <PlotReport>[];
   final trees = <TreeRow>[];
   final puRows = <PuRow>[];
+  final blocks = <(String, String)>[];
+  String num(double v) => (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1)).replaceAll('.', ',');
   for (final plot in plots) {
+    if (!settings.isFhm) {
+      final (n, area, intensity) = await repo.blockSampling(plot.id);
+      if (plot.gridA != null) blocks.add(('Blok ${plot.code} · jarak a × b (m)', '${num(plot.gridA!)} × ${num(plot.gridB!)}'));
+      if (area > 0) {
+        blocks.add(('Blok ${plot.code} · intensitas sampling', '${num(intensity)} % ($n plot, luas ${(area / 10000).toStringAsFixed(2)} ha)'));
+      }
+      for (final pu in await (db.select(db.pus)..where((p) => p.plotId.equals(plot.id) & p.skipReason.isNotNull())).get()) {
+        blocks.add(('Non-plot ${plot.code}/${pu.code}', pu.skipReason!));
+      }
+    }
     final rel = await repo.scorePlotOf(plot.id);
     final abs = await repo.hasBaseline(plot.id) ? await repo.scorePlotOf(plot.id, absolute: true) : null;
     plotReports.add(PlotReport(plot.code, rel, abs, await repo.isPlotFinal(plot.id)));
-    final pus = await (db.select(db.pus)..where((p) => p.plotId.equals(plot.id))..orderBy([(p) => OrderingTerm.asc(p.code)])).get();
+    final pus = await (db.select(db.pus)
+          ..where((p) => p.plotId.equals(plot.id) & p.skipReason.isNull() & p.planned.equals(false))
+          ..orderBy([(p) => OrderingTerm.asc(p.code)]))
+        .get();
     for (final pu in pus) {
       final evals = await repo.evaluatePu(pu.id);
-      final dead = evals.where((e) => e.$1.status != 'alive').toList();
+      final counted = evals.where((e) => !e.$2.excluded).toList();
+      final dead = counted.where((e) => e.$1.status != 'alive').toList();
       final causes = <String, int>{};
       for (final (m, _) in dead) {
         if (m.deathCause != null) causes[m.deathCause!] = (causes[m.deathCause!] ?? 0) + 1;
       }
       puRows.add(PuRow(plot.code, pu.code, pu.observer, pu.lat, pu.lon, pu.accuracyM, pu.slopeDeg,
-          summarizePu(evals.map((e) => e.$2.result).whereType<TreeResult>().toList()), rel.pus[pu.code]!, abs?.pus[pu.code],
-          nTotal: evals.length, nDead: dead.length, deathCauses: causes));
+          summarizePu(areaM2: settings.unitAreaM2, evals.map((e) => e.$2.result).whereType<TreeResult>().toList()), rel.pus[pu.code]!, abs?.pus[pu.code],
+          nTotal: counted.length, nDead: dead.length, deathCauses: causes));
       for (final (m, e) in evals) {
         final pts = await (db.select(db.damagePoints)..where((d) => d.measurementId.equals(m.id))..orderBy([(d) => OrderingTerm.asc(d.idx)])).get();
         final types = await repo.damageTypesOf(project.id);
@@ -159,12 +164,15 @@ Future<ReportData> buildReport(Repo repo, String periodId) async {
       if (plot == null) continue;
       final rel = await repo.scorePlotOf(plot.id);
       final abs = await repo.hasBaseline(plot.id) ? await repo.scorePlotOf(plot.id, absolute: true) : null;
-      final pus = await (db.select(db.pus)..where((p) => p.plotId.equals(plot.id))..orderBy([(p) => OrderingTerm.asc(p.code)])).get();
+      final pus = await (db.select(db.pus)
+            ..where((p) => p.plotId.equals(plot.id) & p.skipReason.isNull() & p.planned.equals(false))
+            ..orderBy([(p) => OrderingTerm.asc(p.code)]))
+          .get();
       final fin = await repo.isPlotFinal(plot.id);
       var dead = 0, total = 0;
       final puTrend = <TrendRow>[];
       for (final pu in pus) {
-        final ms = await (db.select(db.measurements)..where((m) => m.puId.equals(pu.id))).get();
+        final ms = (await repo.evaluatePu(pu.id)).where((e) => !e.$2.excluded).map((e) => e.$1).toList();
         final nDead = ms.where((m) => m.status != 'alive').length;
         dead += nDead;
         total += ms.length;
@@ -177,5 +185,5 @@ Future<ReportData> buildReport(Repo repo, String periodId) async {
   }
 
   final types = await (db.select(db.damageTypes)..where((t) => t.projectId.equals(project.id))..orderBy([(t) => OrderingTerm.asc(t.code)])).get();
-  return ReportData(Metadata(settings, repo.now(), repo.observer(), types), project.name, period.name, plotReports, trees, puRows, trend);
+  return ReportData(Metadata(settings, repo.now(), repo.observer(), types, blocks), project.name, period.name, plotReports, trees, puRows, trend);
 }

@@ -12,7 +12,7 @@ const _formulas = [
   ('Titik ukur', 'Tinggi < 1,3 m → DRC; tinggi ≥ 1,3 m → DBH (dipilih otomatis dari tinggi).'),
   ('Keliling → diameter', 'd = K ÷ π'),
   ('Multibatang', 'd = √(d1² + … + dn²)'),
-  ('LBDS', 'LBDS (cm²) = ¼ × π × d²; rekap dalam m² (÷ 10.000).'),
+  ('LBDS', 'LBDS pohon (cm²) = ¼ × π × d²; produktivitas = jumlah LBDS ÷ luas unit, dalam m²/ha.'),
   ('Klinometer', 'H = D × (tan θa + tan θb) bila θb depresi; H = D × (tan θa − tan θb) bila θb elevasi. Skala %: tan θ = nilai ÷ 100.'),
   ('Koreksi lereng', 'D datar = D miring × cos(sudut lereng)'),
   ('IK titik', 'bobot lokasi × bobot tipe × bobot keparahan; keparahan < 1% → 0, ≥ 1% → 1,0 + 0,1 × ⌊p ÷ 10⌋ (maks. 1,9).'),
@@ -25,6 +25,19 @@ const _formulas = [
   ('Skor produktivitas', 'Satu kelompok: skor kelompok itu; DBH & DRC: (nDRC × sDRC + nDBH × sDBH) ÷ (nDRC + nDBH).'),
   ('Skor total PU', 'sProd + sIK + sVCR (3–30); skor plot = rata-rata skor total PU.'),
   ('Mortalitas', '(mati + hilang) ÷ semua pohon tercatat × 100'),
+];
+
+const _methods = [
+  (
+    'FHM baku (klaster)',
+    '1) Berdiri di pusat Subplot 1, buat klaster (GPS diambil). 2) Aplikasi menghitung pusat Subplot 2–4 berjarak 36,6 m pada azimut 360°, 120°, 240°. '
+        '3) Batas subplot: tali 7,32 m diputar dari patok pusat. 4) Nomori pohon mulai dari utara searah jarum jam. Hanya pohon di atas diameter minimum yang dihitung.'
+  ),
+  (
+    'Penyesuaian reklamasi',
+    '1) Buat blok, impor atau gambar batasnya. 2) Isi jarak a (antar-transek) dan b (antarplot); targetkan intensitas sampling minimal 10 %. '
+        '3) Datangi titik rencana, ketuk "Ambil GPS & mulai". 4) Titik di jalan, kolam, atau tebing ditandai non-plot, jangan dipindahkan. 5) Semua tanaman di dalam plot diukur.'
+  ),
 ];
 
 const _crownClasses = [
@@ -75,6 +88,12 @@ class GuidePage extends StatelessWidget {
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          h('Metode plot & pembuatan plot'),
+          for (final (k, v) in _methods)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text.rich(TextSpan(children: [TextSpan(text: '$k: ', style: const TextStyle(fontWeight: FontWeight.bold)), TextSpan(text: v)])),
+            ),
           h('Rumus & aturan hitung'),
           for (final (k, v) in _formulas)
             Padding(

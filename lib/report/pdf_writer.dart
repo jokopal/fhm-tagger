@@ -66,7 +66,7 @@ Future<List<int>> buildPdf(ReportData d, {required ByteData regular, required By
       pw.SizedBox(height: 6),
     ],
     h('2. Rekap PU'),
-    _pick(puTable(d), ['Plot', 'PU', 'Jumlah pohon', 'Mati/hilang', 'Mortalitas (%)', 'LBDS DBH (m²)', 'LBDS DRC (m²)', 'IK', 'VCR',
+    _pick(puTable(d), ['Plot', 'PU', 'Jumlah pohon', 'Mati/hilang', 'Mortalitas (%)', 'LBDS DBH (m²/ha)', 'LBDS DRC (m²/ha)', 'IK', 'VCR',
       'Skor produktivitas', 'Skor kerusakan', 'Skor tajuk', 'Total', 'Kelas', 'Indikator terlemah', 'Total absolut']),
   ]));
 

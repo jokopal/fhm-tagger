@@ -53,6 +53,12 @@ class Plots extends Table with _Id {
   RealColumn get refLon => real().nullable()();
   RealColumn get slopeDeg => real().nullable()();
   TextColumn get note => text().nullable()();
+
+  /// Metode reklamasi: batas blok ([[lat,lon],…]) dan parameter transek.
+  TextColumn get boundaryJson => text().nullable()();
+  RealColumn get gridA => real().nullable()();
+  RealColumn get gridB => real().nullable()();
+  RealColumn get gridAzimuth => real().nullable()();
 }
 
 @DataClassName('Pu')
@@ -66,6 +72,12 @@ class Pus extends Table with _Id {
   DateTimeColumn get startedAt => dateTime()();
   TextColumn get observer => text()();
   BoolColumn get finished => boolean().withDefault(const Constant(false))();
+
+  /// Titik rencana dari transek yang belum diambil GPS-nya.
+  BoolColumn get planned => boolean().withDefault(const Constant(false))();
+
+  /// Alasan titik non-plot (jalan, kolam, tebing); bila terisi, plot tidak dihitung.
+  TextColumn get skipReason => text().nullable()();
 }
 
 class WeatherLogs extends Table with _Id {
@@ -87,6 +99,10 @@ class Measurements extends Table with _Id {
   RealColumn get crownBaseM => real().nullable()();
   TextColumn get heightMethod => text().nullable()();
   TextColumn get diameterMode => text()();
+
+  /// 'dbh' / 'drc' pilihan pengamat (reklamasi); null = otomatis dari tinggi.
+  TextColumn get measurePoint => text().nullable()();
+  RealColumn get measureHeightM => real().nullable()();
   RealColumn get luxOutside => real().nullable()();
   RealColumn get luxUnder => real().nullable()();
   DateTimeColumn get luxOutsideAt => dateTime().nullable()();
@@ -150,5 +166,26 @@ class AppDb extends _$AppDb {
   AppDb.open() : super(driftDatabase(name: 'fhm_tagger'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  /// Benar setelah naik versi: baseline harus dihitung ulang (lihat Repo.upgradeData).
+  bool needsRebaseline = false;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            for (final c in [pus.planned, pus.skipReason]) {
+              await m.addColumn(pus, c);
+            }
+            for (final c in [plots.boundaryJson, plots.gridA, plots.gridB, plots.gridAzimuth]) {
+              await m.addColumn(plots, c);
+            }
+            await m.addColumn(measurements, measurements.measurePoint);
+            await m.addColumn(measurements, measurements.measureHeightM);
+            // v1 menyimpan LBDS rata-rata per pohon; satuan sekarang per hektare.
+            needsRebaseline = true;
+          }
+        },
+      );
 }

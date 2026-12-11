@@ -61,7 +61,7 @@ ReportTable damagePoints(ReportData d) => ReportTable('titik_kerusakan',
 
 ReportTable puTable(ReportData d) => ReportTable('Rekap PU', [
       'Plot', 'PU', 'Pengamat', 'Lintang', 'Bujur', 'Akurasi GPS (m)', 'Lereng (°)', 'Jumlah pohon', 'Mati/hilang', 'Mortalitas (%)',
-      'Penyebab kematian', 'LBDS DBH (m²)', 'LBDS DRC (m²)', 'IK', 'VCR', 'Skor DBH', 'Skor DRC', 'Skor produktivitas', 'Skor kerusakan',
+      'Penyebab kematian', 'LBDS DBH (m²/ha)', 'LBDS DRC (m²/ha)', 'IK', 'VCR', 'Skor DBH', 'Skor DRC', 'Skor produktivitas', 'Skor kerusakan',
       'Skor tajuk', 'Total', 'Kelas', 'Indikator terlemah', 'Total absolut', 'Kelas absolut',
     ], [
       for (final p in d.pus)
@@ -98,8 +98,8 @@ ReportTable classTable(ReportData d) {
 
   for (final p in d.plots) {
     final tb = p.rel.tables;
-    add(p.code, 'LBDS DBH (m²)', tb.dbh, r4);
-    add(p.code, 'LBDS DRC (m²)', tb.drc, r4);
+    add(p.code, 'LBDS DBH (m²/ha)', tb.dbh, r4);
+    add(p.code, 'LBDS DRC (m²/ha)', tb.drc, r4);
     add(p.code, 'IK', tb.ik, r2);
     add(p.code, 'VCR', tb.vcr, r2);
   }

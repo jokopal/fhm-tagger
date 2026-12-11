@@ -162,6 +162,252 @@ abstract class L {
   /// **'Nama periode (mis. 2026-S2)'**
   String get periodName;
 
+  /// No description provided for @methodTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Metode plot'**
+  String get methodTitle;
+
+  /// No description provided for @methodFhm.
+  ///
+  /// In id, this message translates to:
+  /// **'FHM baku (klaster)'**
+  String get methodFhm;
+
+  /// No description provided for @methodReklamasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyesuaian reklamasi'**
+  String get methodReklamasi;
+
+  /// No description provided for @cluster.
+  ///
+  /// In id, this message translates to:
+  /// **'Klaster'**
+  String get cluster;
+
+  /// No description provided for @clusterCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode klaster'**
+  String get clusterCode;
+
+  /// No description provided for @block.
+  ///
+  /// In id, this message translates to:
+  /// **'Blok'**
+  String get block;
+
+  /// No description provided for @blockCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode blok'**
+  String get blockCode;
+
+  /// No description provided for @subplot.
+  ///
+  /// In id, this message translates to:
+  /// **'Subplot'**
+  String get subplot;
+
+  /// No description provided for @plotUnit.
+  ///
+  /// In id, this message translates to:
+  /// **'Plot'**
+  String get plotUnit;
+
+  /// No description provided for @unitCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode plot'**
+  String get unitCode;
+
+  /// No description provided for @clusterScore.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor klaster'**
+  String get clusterScore;
+
+  /// No description provided for @blockScore.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor blok'**
+  String get blockScore;
+
+  /// No description provided for @needTwoUnits.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor relatif butuh minimal 2 unit pembanding; dengan 1 unit semua skor 10.'**
+  String get needTwoUnits;
+
+  /// No description provided for @minDiameter.
+  ///
+  /// In id, this message translates to:
+  /// **'Diameter minimum (cm)'**
+  String get minDiameter;
+
+  /// No description provided for @plotRadius.
+  ///
+  /// In id, this message translates to:
+  /// **'Jari-jari plot (m)'**
+  String get plotRadius;
+
+  /// No description provided for @measurePoint.
+  ///
+  /// In id, this message translates to:
+  /// **'Titik ukur diameter'**
+  String get measurePoint;
+
+  /// No description provided for @pointAuto.
+  ///
+  /// In id, this message translates to:
+  /// **'Otomatis'**
+  String get pointAuto;
+
+  /// No description provided for @pointDbh.
+  ///
+  /// In id, this message translates to:
+  /// **'1,3 m'**
+  String get pointDbh;
+
+  /// No description provided for @pointDrc.
+  ///
+  /// In id, this message translates to:
+  /// **'Pangkal'**
+  String get pointDrc;
+
+  /// No description provided for @measureHeight.
+  ///
+  /// In id, this message translates to:
+  /// **'Tinggi ukur (m)'**
+  String get measureHeight;
+
+  /// No description provided for @outsideRadius.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak melebihi jari-jari plot ({r} m)'**
+  String outsideRadius(String r);
+
+  /// No description provided for @blockSetup.
+  ///
+  /// In id, this message translates to:
+  /// **'Batas blok & titik plot'**
+  String get blockSetup;
+
+  /// No description provided for @importBoundary.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor KML/GeoJSON'**
+  String get importBoundary;
+
+  /// No description provided for @drawBoundary.
+  ///
+  /// In id, this message translates to:
+  /// **'Gambar di peta'**
+  String get drawBoundary;
+
+  /// No description provided for @drawHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk peta untuk menambah sudut batas blok (minimal 3).'**
+  String get drawHint;
+
+  /// No description provided for @undo.
+  ///
+  /// In id, this message translates to:
+  /// **'Urungkan'**
+  String get undo;
+
+  /// No description provided for @noBoundary.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada batas blok'**
+  String get noBoundary;
+
+  /// No description provided for @gridA.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak antar-transek a (m)'**
+  String get gridA;
+
+  /// No description provided for @gridB.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak antarplot b (m)'**
+  String get gridB;
+
+  /// No description provided for @gridAzimuth.
+  ///
+  /// In id, this message translates to:
+  /// **'Arah transek (°)'**
+  String get gridAzimuth;
+
+  /// No description provided for @gridPreview.
+  ///
+  /// In id, this message translates to:
+  /// **'{n} plot · luas blok {ha} ha · IS {pct}%'**
+  String gridPreview(int n, String ha, String pct);
+
+  /// No description provided for @lowIntensity.
+  ///
+  /// In id, this message translates to:
+  /// **'Intensitas sampling di bawah 10%: rapatkan jarak a atau b'**
+  String get lowIntensity;
+
+  /// No description provided for @createPlots.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat plot'**
+  String get createPlots;
+
+  /// No description provided for @plannedPoint.
+  ///
+  /// In id, this message translates to:
+  /// **'Titik rencana: ambil GPS setelah sampai di lokasi'**
+  String get plannedPoint;
+
+  /// No description provided for @startHere.
+  ///
+  /// In id, this message translates to:
+  /// **'Ambil GPS & mulai'**
+  String get startHere;
+
+  /// No description provided for @markSkipped.
+  ///
+  /// In id, this message translates to:
+  /// **'Tandai non-plot'**
+  String get markSkipped;
+
+  /// No description provided for @unskip.
+  ///
+  /// In id, this message translates to:
+  /// **'Batalkan non-plot'**
+  String get unskip;
+
+  /// No description provided for @skipReason.
+  ///
+  /// In id, this message translates to:
+  /// **'Alasan non-plot (jalan, kolam, tebing)'**
+  String get skipReason;
+
+  /// No description provided for @skippedAs.
+  ///
+  /// In id, this message translates to:
+  /// **'Non-plot: {reason}'**
+  String skippedAs(String reason);
+
+  /// No description provided for @planned.
+  ///
+  /// In id, this message translates to:
+  /// **'rencana'**
+  String get planned;
+
+  /// No description provided for @actualIntensity.
+  ///
+  /// In id, this message translates to:
+  /// **'{n} plot terukur · IS aktual {pct}%'**
+  String actualIntensity(int n, String pct);
+
   /// No description provided for @plots.
   ///
   /// In id, this message translates to:
@@ -773,6 +1019,12 @@ abstract class L {
   /// In id, this message translates to:
   /// **'Di bawah ambang — IK titik 0'**
   String get wBelowThreshold;
+
+  /// No description provided for @wBelowMinDiameter.
+  ///
+  /// In id, this message translates to:
+  /// **'Di bawah diameter minimum metode: tidak ikut dihitung'**
+  String get wBelowMinDiameter;
 
   /// No description provided for @wOddPair.
   ///

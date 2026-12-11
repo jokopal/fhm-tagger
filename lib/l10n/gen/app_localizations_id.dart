@@ -46,6 +46,141 @@ class LId extends L {
   String get periodName => 'Nama periode (mis. 2026-S2)';
 
   @override
+  String get methodTitle => 'Metode plot';
+
+  @override
+  String get methodFhm => 'FHM baku (klaster)';
+
+  @override
+  String get methodReklamasi => 'Penyesuaian reklamasi';
+
+  @override
+  String get cluster => 'Klaster';
+
+  @override
+  String get clusterCode => 'Kode klaster';
+
+  @override
+  String get block => 'Blok';
+
+  @override
+  String get blockCode => 'Kode blok';
+
+  @override
+  String get subplot => 'Subplot';
+
+  @override
+  String get plotUnit => 'Plot';
+
+  @override
+  String get unitCode => 'Kode plot';
+
+  @override
+  String get clusterScore => 'Skor klaster';
+
+  @override
+  String get blockScore => 'Skor blok';
+
+  @override
+  String get needTwoUnits =>
+      'Skor relatif butuh minimal 2 unit pembanding; dengan 1 unit semua skor 10.';
+
+  @override
+  String get minDiameter => 'Diameter minimum (cm)';
+
+  @override
+  String get plotRadius => 'Jari-jari plot (m)';
+
+  @override
+  String get measurePoint => 'Titik ukur diameter';
+
+  @override
+  String get pointAuto => 'Otomatis';
+
+  @override
+  String get pointDbh => '1,3 m';
+
+  @override
+  String get pointDrc => 'Pangkal';
+
+  @override
+  String get measureHeight => 'Tinggi ukur (m)';
+
+  @override
+  String outsideRadius(String r) {
+    return 'Jarak melebihi jari-jari plot ($r m)';
+  }
+
+  @override
+  String get blockSetup => 'Batas blok & titik plot';
+
+  @override
+  String get importBoundary => 'Impor KML/GeoJSON';
+
+  @override
+  String get drawBoundary => 'Gambar di peta';
+
+  @override
+  String get drawHint =>
+      'Ketuk peta untuk menambah sudut batas blok (minimal 3).';
+
+  @override
+  String get undo => 'Urungkan';
+
+  @override
+  String get noBoundary => 'Belum ada batas blok';
+
+  @override
+  String get gridA => 'Jarak antar-transek a (m)';
+
+  @override
+  String get gridB => 'Jarak antarplot b (m)';
+
+  @override
+  String get gridAzimuth => 'Arah transek (°)';
+
+  @override
+  String gridPreview(int n, String ha, String pct) {
+    return '$n plot · luas blok $ha ha · IS $pct%';
+  }
+
+  @override
+  String get lowIntensity =>
+      'Intensitas sampling di bawah 10%: rapatkan jarak a atau b';
+
+  @override
+  String get createPlots => 'Buat plot';
+
+  @override
+  String get plannedPoint =>
+      'Titik rencana: ambil GPS setelah sampai di lokasi';
+
+  @override
+  String get startHere => 'Ambil GPS & mulai';
+
+  @override
+  String get markSkipped => 'Tandai non-plot';
+
+  @override
+  String get unskip => 'Batalkan non-plot';
+
+  @override
+  String get skipReason => 'Alasan non-plot (jalan, kolam, tebing)';
+
+  @override
+  String skippedAs(String reason) {
+    return 'Non-plot: $reason';
+  }
+
+  @override
+  String get planned => 'rencana';
+
+  @override
+  String actualIntensity(int n, String pct) {
+    return '$n plot terukur · IS aktual $pct%';
+  }
+
+  @override
   String get plots => 'Plot';
 
   @override
@@ -360,6 +495,10 @@ class LId extends L {
 
   @override
   String get wBelowThreshold => 'Di bawah ambang — IK titik 0';
+
+  @override
+  String get wBelowMinDiameter =>
+      'Di bawah diameter minimum metode: tidak ikut dihitung';
 
   @override
   String get wOddPair => 'Kombinasi lokasi–tipe tidak lazim, periksa lagi';

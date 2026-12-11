@@ -5,6 +5,7 @@ import '../data/db.dart';
 import '../data/settings.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'period_page.dart';
+import 'widgets/fields.dart';
 import 'widgets/name_dialog.dart';
 
 class ProjectPage extends StatelessWidget {
@@ -16,6 +17,7 @@ class ProjectPage extends StatelessWidget {
     final repo = AppScope.of(context).repo;
     final stems = TextEditingController(text: '${cur.maxStems}');
     var method = cur.crownMethod;
+    final radius = TextEditingController(text: fmtNum(cur.radiusM)), minD = TextEditingController(text: fmtNum(cur.minDiameterCm));
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -23,6 +25,9 @@ class ProjectPage extends StatelessWidget {
           title: Text(l.settings),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: stems, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l.maxStems)),
+            if (!cur.isFhm)
+              TextField(controller: radius, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l.plotRadius)),
+            TextField(controller: minD, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l.minDiameter)),
             const SizedBox(height: 12),
             SegmentedButton<String>(
               segments: [ButtonSegment(value: 'lux', label: Text(l.crownLux)), ButtonSegment(value: 'densiometer', label: Text(l.crownDensio))],
@@ -39,11 +44,15 @@ class ProjectPage extends StatelessWidget {
     );
     if (ok != true) return;
     final n = int.tryParse(stems.text);
+    final r = parseNum(radius.text), d = parseNum(minD.text);
     await repo.updateSettings(projectId, ProjectSettings(
         maxStems: (n == null || n < 1) ? cur.maxStems : n,
         luxGapSec: cur.luxGapSec,
         weatherRemindMin: cur.weatherRemindMin,
-        crownMethod: method));
+        crownMethod: method,
+        method: cur.method,
+        radiusM: (r != null && r > 0) ? r : cur.radiusM,
+        minDiameterCm: (d != null && d >= 0) ? d : cur.minDiameterCm));
   }
 
   @override
@@ -70,7 +79,9 @@ class ProjectPage extends StatelessWidget {
             ListTile(
               leading: Icon(p.locked ? Icons.lock_outline : Icons.tune),
               title: Text(l.settings),
-              subtitle: Text('${l.maxStems}: ${set.maxStems} · ${l.crownMethod}: '
+              subtitle: Text('${set.isFhm ? l.methodFhm : l.methodReklamasi} · r ${fmtNum(set.radiusM)} m · '
+                  '${l.minDiameter}: ${fmtNum(set.minDiameterCm)}\n'
+                  '${l.maxStems}: ${set.maxStems} · ${l.crownMethod}: '
                   '${set.crownMethod == 'lux' ? l.crownLux : l.crownDensio}'
                   '${p.locked ? '\n${l.settingsLocked}' : ''}'),
               trailing: p.locked ? null : TextButton(onPressed: () => _editSettings(c, set), child: Text(l.edit)),

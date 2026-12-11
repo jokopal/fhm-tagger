@@ -67,7 +67,7 @@ void main() {
     await repo.freezeBaselineIfFirst(p2);
     expect((await db.select(db.baselines).get()).length, 1);
     final abs = await repo.scorePlotOf(p2, absolute: true);
-    expect(abs.tables.drc!.max, closeTo(0.0019635, 1e-6)); // LBDS DRC 5 cm (m²) dari periode 1
+    expect(abs.tables.drc!.max, closeTo(0.11664, 1e-4)); // LBDS DRC 5 cm (m²/ha) dari periode 1
     expect(abs.pus['1']!.sDrc, 10);
     final rel = await repo.scorePlotOf(p2);
     expect(rel.pus['1']!.sDrc, 1);

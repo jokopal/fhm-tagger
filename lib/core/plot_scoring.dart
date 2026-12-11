@@ -26,8 +26,11 @@ class PlotScore {
   /// Rata-rata skor indikator PU yang dinilai, dan indikator terlemah tingkat plot.
   final double? plotProd, plotIk, plotVcr;
   final List<Indicator> plotWeakest;
+
+  /// Jumlah unit pembanding skor relatif (plot dalam blok, atau klaster dalam periode).
+  final int units;
   const PlotScore(this.pus, this.plotTotal, this.plotClass, this.tables,
-      {this.plotProd, this.plotIk, this.plotVcr, this.plotWeakest = const []});
+      {this.plotProd, this.plotIk, this.plotVcr, this.plotWeakest = const [], this.units = 0});
 }
 
 /// Skor PU & plot (PRD §6.6). Tanpa [baseline] = relatif; dengan [baseline] = absolut.
@@ -79,6 +82,7 @@ PlotScore scorePlot(Map<String, PuSummary> pus, {PlotBaseline? baseline}) {
   final scored = scores.values.where((s) => s.total != null);
   final prod = mean(scored.map((s) => s.sProd)), ik = mean(scored.map((s) => s.sIk)), vc = mean(scored.map((s) => s.sVcr));
   return PlotScore(scores, plotTotal, plotTotal == null ? null : healthClass(plotTotal), tables,
+      units: totals.length,
       plotProd: prod,
       plotIk: ik,
       plotVcr: vc,

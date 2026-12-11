@@ -22,3 +22,15 @@ Pasang `FHM_Tagger_v1.0_<tanggal>.apk` di HP Android 7.0 atau lebih baru. Centan
 | 16 | Beranda → ikon buku (**Panduan**); di form pohon ketuk **Simpan & pohon berikutnya**; isi bilangan desimal di jumlah titik densiometer | Panduan berisi rumus, 17 kode kerusakan, kode kematian, kelas tajuk & VCR, atribusi; form pohon tag berikutnya langsung terbuka; desimal ditolak "Harus bilangan bulat" | |
 
 Catat masalah yang ditemukan (nomor langkah + tangkapan layar) untuk perbaikan.
+
+## Uji tambahan versi 1.2.0
+
+1. Pasang 1.2.0 di atas 1.1.0: proyek lama tetap ada, skor tampil dengan satuan baru.
+2. Proyek FHM baku: buat klaster sambil berdiri di titik pusat; cek 4 subplot dan posisinya di peta.
+3. Pohon 10 cm di FHM baku: muncul peringatan, tidak ikut dihitung.
+4. Proyek reklamasi: impor KML blok; isi a = b = 32; cek jumlah plot dan IS.
+5. Gambar batas blok di peta, urungkan satu titik, simpan.
+6. Datangi satu titik rencana, "Ambil GPS & mulai", ukur satu tanaman.
+7. Tandai satu titik "non-plot", lalu batalkan.
+8. Buat laporan XLSX dan PDF; cek metode, luas pembagi, dan intensitas sampling di Metadata.
+
